@@ -17,11 +17,13 @@
 package org.apache.logging.log4j.catalog.api;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.Serializable;
 
 /**
  *
  */
+@SuppressFBWarnings("SE_BAD_FIELD")
 public class Constraint implements Serializable {
 
     private static final long serialVersionUID = -6880181600556259104L;

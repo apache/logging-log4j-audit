@@ -125,7 +125,7 @@ public class CatalogServiceImpl implements CatalogService {
     }
 
     public Optional<CategoryModel> getCategory(long id) {
-        return categoryRepository.findOne(id);
+        return categoryRepository.findById(id);
     }
 
     @Override

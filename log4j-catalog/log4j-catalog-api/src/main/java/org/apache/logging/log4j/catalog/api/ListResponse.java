@@ -16,11 +16,13 @@
  */
 package org.apache.logging.log4j.catalog.api;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.List;
 
 /**
  *
  */
+@SuppressFBWarnings("EI_EXPOSE_REP")
 public class ListResponse<T> {
 
     private String result;

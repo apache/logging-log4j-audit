@@ -52,7 +52,7 @@ public class RequestContextHeaderInterceptor implements ClientHttpRequestInterce
             RequestContextMapping mapping = mappings.getMapping(entry.getKey());
             if (mapping != null && !mapping.isLocal()) {
                 String key = mappings.getHeaderPrefix() + mapping.getFieldName();
-                if (!headers.containsKey(key)) {
+                if (!headers.containsHeader(key)) {
                     headers.add(key, entry.getValue());
                 }
             }

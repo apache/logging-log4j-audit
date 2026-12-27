@@ -18,6 +18,7 @@ package org.apache.logging.log4j.audit.generator;
 
 import static org.apache.logging.log4j.audit.generator.Constants.PUBLIC;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -35,6 +36,7 @@ import org.apache.logging.log4j.audit.util.NamingUtils;
 /**
  * Generates the Classes and Interfaces for Audit Logging based on data in the Catalog.
  */
+@SuppressFBWarnings({"EI_EXPOSE_REP", "EI_EXPOSE_REP2"})
 public final class ClassGenerator {
     private static final Logger LOGGER = LogManager.getLogger(ClassGenerator.class);
 

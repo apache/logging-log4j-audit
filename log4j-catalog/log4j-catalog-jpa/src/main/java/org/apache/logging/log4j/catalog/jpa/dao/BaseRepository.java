@@ -27,12 +27,7 @@ import org.springframework.data.repository.Repository;
 
 @NoRepositoryBean
 public interface BaseRepository<T, ID extends Serializable> extends Repository<T, ID>, JpaSpecificationExecutor<T> {
-
     Optional<T> findById(ID id);
-
-    default Optional<T> findOne(ID id) {
-        return findById(id);
-    }
 
     List<T> findAll();
 

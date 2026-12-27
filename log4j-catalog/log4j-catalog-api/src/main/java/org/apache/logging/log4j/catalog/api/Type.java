@@ -16,9 +16,12 @@
  */
 package org.apache.logging.log4j.catalog.api;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+
 /**
  * Definition of an EventDto type.
  */
+@SuppressFBWarnings("UUF_UNUSED_FIELD")
 public class Type {
 
     private String typeName;

@@ -18,10 +18,6 @@ package org.apache.logging.log4j.audit.catalog;
 
 import static org.junit.Assert.assertNotNull;
 
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ser.impl.SimpleFilterProvider;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.PrintStream;
@@ -44,6 +40,9 @@ import org.apache.logging.log4j.catalog.api.Product;
 import org.apache.logging.log4j.catalog.api.plugins.MinValueConstraint;
 import org.apache.logging.log4j.catalog.api.plugins.PatternConstraint;
 import org.apache.logging.log4j.catalog.api.util.CatalogEventFilter;
+import tools.jackson.core.json.JsonReadFeature;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ser.std.SimpleFilterProvider;
 
 /**
  *
@@ -58,12 +57,12 @@ public class StringCatalogReader implements CatalogReader {
     private final LocalDateTime lastUpdated;
 
     public StringCatalogReader() throws Exception {
-        JsonFactory factory = new JsonFactory();
-        factory.enable(JsonParser.Feature.ALLOW_COMMENTS);
-        ObjectMapper mapper = new ObjectMapper(factory);
         SimpleFilterProvider filterProvider = new SimpleFilterProvider();
         filterProvider.addFilter("catalogEvent", new CatalogEventFilter());
-        mapper.setFilterProvider(filterProvider);
+        JsonMapper mapper = JsonMapper.builderWithJackson2Defaults()
+                .enable(JsonReadFeature.ALLOW_JAVA_COMMENTS)
+                .filterProvider(filterProvider)
+                .build();
         catalogData = createCatalogData();
         json = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(catalogData);
         assertNotNull("No json catalog created", json);

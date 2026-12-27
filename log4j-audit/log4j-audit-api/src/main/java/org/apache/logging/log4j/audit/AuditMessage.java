@@ -44,6 +44,24 @@ public class AuditMessage extends StructuredDataMessage {
         extraContent.put(name, message);
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        if (!super.equals(o)) return false;
+
+        AuditMessage that = (AuditMessage) o;
+
+        return extraContent != null ? extraContent.equals(that.extraContent) : that.extraContent == null;
+    }
+
+    @Override
+    public int hashCode() {
+        int result = super.hashCode();
+        result = 31 * result + (extraContent != null ? extraContent.hashCode() : 0);
+        return result;
+    }
+
     private static class AuditId extends StructuredDataId {
 
         AuditId(String eventName, int maxLength) {

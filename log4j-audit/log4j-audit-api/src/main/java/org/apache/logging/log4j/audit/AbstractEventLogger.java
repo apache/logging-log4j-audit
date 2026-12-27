@@ -43,7 +43,7 @@ public abstract class AbstractEventLogger {
 
     private static final ConstraintPlugins constraintPlugins = ConstraintPlugins.getInstance();
 
-    public CatalogManager catalogManager;
+    private CatalogManager catalogManager;
 
     private static final AuditExceptionHandler DEFAULT_EXCEPTION_HANDLER = (message, ex) -> {
         throw new AuditException("Error logging event " + message.getId().getName(), ex);

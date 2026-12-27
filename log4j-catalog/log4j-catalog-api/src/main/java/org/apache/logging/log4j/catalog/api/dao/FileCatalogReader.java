@@ -16,9 +16,7 @@
  */
 package org.apache.logging.log4j.catalog.api.dao;
 
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -30,11 +28,11 @@ import java.time.ZoneId;
 import java.util.Map;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.catalog.api.CatalogData;
 
 /**
  * Reads the catalog from the local file system.
  */
+@SuppressFBWarnings("CT_CONSTRUCTOR_THROW")
 public class FileCatalogReader extends AbstractCatalogReader {
 
     private static final Logger LOGGER = LogManager.getLogger(FileCatalogReader.class);
@@ -76,19 +74,13 @@ public class FileCatalogReader extends AbstractCatalogReader {
                 LocalDateTime.ofInstant(Instant.ofEpochMilli(path.toFile().lastModified()), ZoneId.systemDefault());
         byte[] encoded = Files.readAllBytes(path);
         catalog = new String(encoded, StandardCharsets.UTF_8);
-        JsonFactory factory = new JsonFactory();
-        factory.enable(JsonParser.Feature.ALLOW_COMMENTS);
-        ObjectMapper objectMapper = new ObjectMapper(factory);
-        catalogData = objectMapper.readValue(catalog, CatalogData.class);
+        catalogData = parseCatalog(catalog);
     }
 
     public FileCatalogReader() throws IOException {
         byte[] encoded = Files.readAllBytes(Paths.get(DEFAULT_CATALOG_FILE));
         catalog = new String(encoded, StandardCharsets.UTF_8);
-        JsonFactory factory = new JsonFactory();
-        factory.enable(JsonParser.Feature.ALLOW_COMMENTS);
-        ObjectMapper objectMapper = new ObjectMapper(factory);
-        catalogData = objectMapper.readValue(catalog, CatalogData.class);
+        catalogData = parseCatalog(catalog);
     }
 
     @Override

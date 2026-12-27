@@ -16,11 +16,10 @@
  */
 package org.apache.logging.log4j.catalog.api.plugins;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.ser.std.StdSerializer;
-import java.io.IOException;
 import org.apache.logging.log4j.catalog.api.ConstraintType;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ser.std.StdSerializer;
 
 /**
  *
@@ -28,7 +27,7 @@ import org.apache.logging.log4j.catalog.api.ConstraintType;
 public class ConstraintTypeSerializer extends StdSerializer<ConstraintType> {
 
     public ConstraintTypeSerializer() {
-        this(null);
+        this(ConstraintType.class);
     }
 
     public ConstraintTypeSerializer(Class<ConstraintType> vc) {
@@ -37,10 +36,9 @@ public class ConstraintTypeSerializer extends StdSerializer<ConstraintType> {
 
     @Override
     public void serialize(
-            ConstraintType constraintType, JsonGenerator jsonGenerator, SerializerProvider serializerProvider)
-            throws IOException {
+            ConstraintType constraintType, JsonGenerator jsonGenerator, SerializationContext serializationContext) {
         jsonGenerator.writeStartObject();
-        jsonGenerator.writeStringField("name", constraintType.getName());
+        jsonGenerator.writeStringProperty("name", constraintType.getName());
         jsonGenerator.writeEndObject();
     }
 }

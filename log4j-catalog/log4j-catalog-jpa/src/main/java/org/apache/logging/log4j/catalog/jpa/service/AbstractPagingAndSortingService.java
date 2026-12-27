@@ -16,23 +16,24 @@
  */
 package org.apache.logging.log4j.catalog.jpa.service;
 
+import java.util.Optional;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.domain.Sort.Direction;
 
 public class AbstractPagingAndSortingService {
 
     protected Pageable createPageRequest(int startPage, int itemsPerPage, String sortColumn, String direction) {
         PageRequest pageRequest;
         if (sortColumn == null || sortColumn.length() == 0) {
-            pageRequest = PageRequest.of(startPage, itemsPerPage);
+            pageRequest = PageRequest.of(startPage, itemsPerPage, Sort.unsorted());
         } else {
             Sort.Direction sortDirection;
             if (direction == null) {
                 sortDirection = Sort.Direction.ASC;
             } else {
-                sortDirection = Sort.Direction.fromOptionalString(direction).orElse(Direction.ASC);
+                Optional<Sort.Direction> opt = Sort.Direction.fromOptionalString(direction);
+                sortDirection = opt.orElse(Sort.Direction.ASC);
             }
             pageRequest = PageRequest.of(startPage, itemsPerPage, Sort.by(sortDirection, sortColumn));
         }

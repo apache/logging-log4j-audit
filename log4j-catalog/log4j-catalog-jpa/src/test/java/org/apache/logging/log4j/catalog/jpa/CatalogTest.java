@@ -86,7 +86,7 @@ public class CatalogTest {
 
     @Test
     public void testRetrieveEvent() {
-        Optional<EventModel> optEvent = eventRepository.findOne(1L);
+        Optional<EventModel> optEvent = eventRepository.findById(1L);
         assertTrue(optEvent.isPresent());
         EventModel event = optEvent.get();
         assertNotNull(event);
@@ -174,7 +174,7 @@ public class CatalogTest {
 
     @Test
     public void testRetrieveAttribute() {
-        Optional<AttributeModel> optAttr = attributeRepository.findOne(1L);
+        Optional<AttributeModel> optAttr = attributeRepository.findById(1L);
         assertTrue(optAttr.isPresent());
         AttributeModel attr = optAttr.get();
         assertNotNull(attr);

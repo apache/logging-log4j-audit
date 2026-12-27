@@ -16,11 +16,6 @@
  */
 package org.apache.logging.log4j.catalog.service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import javax.annotation.PostConstruct;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.catalog.api.Attribute;
@@ -43,6 +38,7 @@ import org.apache.logging.log4j.catalog.jpa.service.EventService;
 import org.apache.logging.log4j.catalog.jpa.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  *
@@ -78,25 +74,25 @@ public class CatalogInitializer {
     @Autowired
     ProductConverter productConverter;
 
-    @PostConstruct
-    private void initialize() {
+    /**
+     * Load the catalog from the Git repository. Nothing is loaded if an error occurs.
+     */
+    @Transactional
+    public void initialize() {
         logger.debug("Performing initialization");
         CatalogData catalogData = catalogDao.read();
+        catalogData.clearIds();
 
         logger.debug("Loading attributes");
-        List<AttributeModel> attributeModels = new ArrayList<>();
         for (Attribute attribute : catalogData.getAttributes()) {
             AttributeModel model = attributeConverter.convert(attribute);
             attributeService.saveAttribute(model);
-            attributeModels.add(model);
         }
-        Map<String, EventModel> eventMap = new HashMap<>();
         logger.debug("Loading events");
         for (Event event : catalogData.getEvents()) {
             logger.debug("Processing Event: {}", event);
             EventModel model = eventConverter.convert(event);
             logger.debug("Created EventModel: {} ", model);
-            eventMap.put(event.getName(), model);
             eventService.saveEvent(model);
         }
         logger.debug("Loading categories");

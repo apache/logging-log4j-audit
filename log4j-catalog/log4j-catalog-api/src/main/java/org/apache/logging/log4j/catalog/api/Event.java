@@ -19,6 +19,7 @@ package org.apache.logging.log4j.catalog.api;
 import static org.apache.logging.log4j.catalog.api.constant.Constants.DEFAULT_CATALOG;
 
 import com.fasterxml.jackson.annotation.JsonFilter;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Set;
@@ -26,6 +27,7 @@ import java.util.Set;
 /**
  * Basic attributes common to all events.
  */
+@SuppressFBWarnings("EI_EXPOSE_REP")
 @JsonFilter("catalogEvent")
 public class Event implements Serializable {
 

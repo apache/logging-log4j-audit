@@ -27,7 +27,7 @@
   <name>Log4j Audit</name>
   <modules>
     <module>log4j-audit-api</module>
-    <module>log4j-audit-war</module>
+    <module>log4j-audit-service</module>
     <module>log4j-audit-maven-plugin</module>
   </modules>
   <properties>

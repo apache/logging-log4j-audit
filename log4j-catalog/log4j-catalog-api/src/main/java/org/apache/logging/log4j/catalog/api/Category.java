@@ -18,12 +18,14 @@ package org.apache.logging.log4j.catalog.api;
 
 import static org.apache.logging.log4j.catalog.api.constant.Constants.DEFAULT_CATALOG;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.Serializable;
 import java.util.List;
 
 /**
  * A Catalog Category.
  */
+@SuppressFBWarnings("EI_EXPOSE_REP")
 public class Category implements Serializable {
 
     private static final long serialVersionUID = 5776108323599073407L;

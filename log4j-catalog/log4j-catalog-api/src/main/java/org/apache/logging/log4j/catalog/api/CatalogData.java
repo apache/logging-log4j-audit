@@ -16,12 +16,14 @@
  */
 package org.apache.logging.log4j.catalog.api;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.Serializable;
 import java.util.List;
 
 /**
  * Container for the data in the catalog.
  */
+@SuppressFBWarnings("EI_EXPOSE_REP")
 public class CatalogData implements Serializable {
 
     private static final long serialVersionUID = -6772374346223539136L;
@@ -112,4 +114,28 @@ public class CatalogData implements Serializable {
     /* public void setEventLoggerTypes(List<String> eventTypes) {
         this.eventLoggerTypes = eventTypes;
     } */
+
+    /**
+     * Remove the ids from all the items. Ids are assigned by the database the catalog was saved from, so they must
+     * not be used when loading the catalog into a new database.
+     */
+    public void clearIds() {
+        if (attributes != null) {
+            for (Attribute attribute : attributes) {
+                attribute.setId(null);
+                if (attribute.getConstraints() != null) {
+                    attribute.getConstraints().forEach(constraint -> constraint.setId(null));
+                }
+            }
+        }
+        if (events != null) {
+            events.forEach(event -> event.setId(null));
+        }
+        if (categories != null) {
+            categories.forEach(category -> category.setId(null));
+        }
+        if (products != null) {
+            products.forEach(product -> product.setId(null));
+        }
+    }
 }
