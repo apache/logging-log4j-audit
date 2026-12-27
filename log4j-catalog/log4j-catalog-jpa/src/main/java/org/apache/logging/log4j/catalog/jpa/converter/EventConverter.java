@@ -1,9 +1,10 @@
 /*
- * Copyright 2001-2005 The Apache Software Foundation.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to you under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
  *
  *      http://www.apache.org/licenses/LICENSE-2.0
  *
@@ -20,7 +21,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.catalog.api.Event;
@@ -49,7 +49,7 @@ public class EventConverter extends AbstractConverter<Event, EventModel> {
     @Autowired
     private AttributeService attributeService;
 
-    public  EventModel convert(Event event) {
+    public EventModel convert(Event event) {
         LOGGER.traceEntry(event.getName());
         EventModel model;
         if (event.getId() != null) {
@@ -65,9 +65,10 @@ public class EventConverter extends AbstractConverter<Event, EventModel> {
         if (model.getAttributes() == null) {
             model.setAttributes(new HashSet<>());
         }
-        Set<EventAttributeModel> eventAttributeModels = model.getAttributes() != null ? model.getAttributes() :
-                new HashSet<>();
-        List<EventAttribute> eventAttributes = event.getAttributes() != null ? event.getAttributes() : new ArrayList<>();
+        Set<EventAttributeModel> eventAttributeModels =
+                model.getAttributes() != null ? model.getAttributes() : new HashSet<>();
+        List<EventAttribute> eventAttributes =
+                event.getAttributes() != null ? event.getAttributes() : new ArrayList<>();
         if (!eventAttributes.isEmpty()) {
             for (EventAttribute eventAttribute : eventAttributes) {
                 EventAttributeModel eventAttributeModel = model.getAttribute(eventAttribute.getName());
@@ -87,7 +88,8 @@ public class EventConverter extends AbstractConverter<Event, EventModel> {
                 }
             }
         }
-        eventAttributeModels.removeIf(a -> eventAttributes.stream().noneMatch(b -> b.getName().equals(a.getAttribute().getName())));
+        eventAttributeModels.removeIf(a -> eventAttributes.stream()
+                .noneMatch(b -> b.getName().equals(a.getAttribute().getName())));
         model.setAttributes(eventAttributeModels);
         return LOGGER.traceExit(model);
     }

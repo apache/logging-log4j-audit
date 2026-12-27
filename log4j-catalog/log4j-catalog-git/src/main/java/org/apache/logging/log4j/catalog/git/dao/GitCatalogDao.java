@@ -1,26 +1,29 @@
 /*
  * Licensed to the Apache Software Foundation (ASF) under one or more
- * contributor license agreements. See the NOTICE file distributed with
+ * contributor license agreements.  See the NOTICE file distributed with
  * this work for additional information regarding copyright ownership.
- * The ASF licenses this file to You under the Apache license, Version 2.0
+ * The ASF licenses this file to you under the Apache License, Version 2.0
  * (the "License"); you may not use this file except in compliance with
- * the License. You may obtain a copy of the License at
+ * the License.  You may obtain a copy of the License at
  *
  *      http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the license for the specific language governing permissions and
- * limitations under the license.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 package org.apache.logging.log4j.catalog.git.dao;
 
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.ser.impl.SimpleFilterProvider;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.catalog.api.CatalogData;
@@ -36,22 +39,28 @@ import org.eclipse.jgit.api.PullCommand;
 import org.eclipse.jgit.api.PushCommand;
 import org.eclipse.jgit.api.TransportConfigCallback;
 import org.eclipse.jgit.api.errors.GitAPIException;
+import org.eclipse.jgit.api.errors.JGitInternalException;
 import org.eclipse.jgit.internal.storage.file.FileRepository;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.transport.CredentialsProvider;
+import org.eclipse.jgit.transport.PushResult;
+import org.eclipse.jgit.transport.RemoteRefUpdate;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.json.JsonReadFeature;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ser.std.SimpleFilterProvider;
 
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-
+@SuppressFBWarnings({"EI_EXPOSE_REP", "IS2_INCONSISTENT_SYNC", "RV_RETURN_VALUE_IGNORED_BAD_PRACTICE"})
 public class GitCatalogDao extends AbstractCatalogReader implements CatalogDao {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final String DEFAULT_CATALOG_PATH = "src/main/resources/catalog.json";
 
-    private final ObjectMapper mapper;
+    static {
+        GpgProgramSigner.register();
+    }
+
+    private final JsonMapper mapper;
 
     private CredentialsProvider credentialsProvider = null;
     private TransportConfigCallback transportConfigCallback = null;
@@ -65,12 +74,13 @@ public class GitCatalogDao extends AbstractCatalogReader implements CatalogDao {
     private File catalogFile = null;
 
     public GitCatalogDao() {
-        JsonFactory factory = new JsonFactory();
-        factory.enable(JsonParser.Feature.ALLOW_COMMENTS);
-        mapper = new ObjectMapper(factory).enable(SerializationFeature.INDENT_OUTPUT);
         SimpleFilterProvider filterProvider = new SimpleFilterProvider();
         filterProvider.addFilter("catalogEvent", new CatalogEventFilter());
-        mapper.setFilterProvider(filterProvider);
+        mapper = JsonMapper.builderWithJackson2Defaults()
+                .enable(JsonReadFeature.ALLOW_JAVA_COMMENTS)
+                .enable(SerializationFeature.INDENT_OUTPUT)
+                .filterProvider(filterProvider)
+                .build();
     }
 
     public CredentialsProvider getCredentialsProvider() {
@@ -126,8 +136,7 @@ public class GitCatalogDao extends AbstractCatalogReader implements CatalogDao {
         if (localRepo == null) {
             updateRepo();
         }
-        return LocalDateTime.ofInstant(Instant.ofEpochMilli(catalogFile.lastModified()),
-                ZoneId.systemDefault());
+        return LocalDateTime.ofInstant(Instant.ofEpochMilli(catalogFile.lastModified()), ZoneId.systemDefault());
     }
 
     @Override
@@ -144,8 +153,8 @@ public class GitCatalogDao extends AbstractCatalogReader implements CatalogDao {
         try {
             catalogData = mapper.readValue(catalogFile, CatalogData.class);
             return catalogData;
-        } catch (IOException ioe) {
-            throw new CatalogReadException("Error reading catalog from " + catalogFile.getAbsolutePath());
+        } catch (JacksonException ex) {
+            throw new CatalogReadException("Error reading catalog from " + catalogFile.getAbsolutePath(), ex);
         }
     }
 
@@ -156,11 +165,11 @@ public class GitCatalogDao extends AbstractCatalogReader implements CatalogDao {
             throw new CatalogModificationException("Catalog is not writable: " + localRepoFile.getAbsolutePath());
         }
 
-        try (FileWriter writer = new FileWriter(catalogFile)){
+        try (FileWriter writer = new FileWriter(catalogFile, StandardCharsets.UTF_8)) {
             String text = mapper.writeValueAsString(data);
             writer.write(text);
-        } catch (IOException ioException) {
-            throw new CatalogModificationException("Unable to write catalog file.", ioException);
+        } catch (IOException | JacksonException ex) {
+            throw new CatalogModificationException("Unable to write catalog file.", ex);
         }
 
         try (Git git = Git.open(localRepoFile)) {
@@ -174,9 +183,22 @@ public class GitCatalogDao extends AbstractCatalogReader implements CatalogDao {
             if (transportConfigCallback != null) {
                 pushCommand.setTransportConfigCallback(transportConfigCallback);
             }
-            pushCommand.call();
-        } catch (GitAPIException | IOException ex) {
+            verifyPush(pushCommand.call());
+        } catch (GitAPIException | JGitInternalException | IOException ex) {
             throw new CatalogModificationException("Unable to modify catalog", ex);
+        }
+    }
+
+    private static void verifyPush(Iterable<PushResult> results) {
+        for (PushResult result : results) {
+            for (RemoteRefUpdate update : result.getRemoteUpdates()) {
+                RemoteRefUpdate.Status status = update.getStatus();
+                if (status != RemoteRefUpdate.Status.OK && status != RemoteRefUpdate.Status.UP_TO_DATE) {
+                    String reason = update.getMessage() == null ? "" : ": " + update.getMessage();
+                    throw new CatalogModificationException("The remote repository did not accept the update of "
+                            + update.getRemoteName() + " (" + status + ")" + reason);
+                }
+            }
         }
     }
 
@@ -191,7 +213,8 @@ public class GitCatalogDao extends AbstractCatalogReader implements CatalogDao {
         if (!localRepoFile.exists()) {
             LOGGER.debug("local git repo {} does not exist - creating it", localRepoPath);
             localRepoFile.getParentFile().mkdirs();
-            CloneCommand cloneCommand = Git.cloneRepository().setURI(remoteRepoUri).setDirectory(localRepoFile);
+            CloneCommand cloneCommand =
+                    Git.cloneRepository().setURI(remoteRepoUri).setDirectory(localRepoFile);
             if (branch != null) {
                 cloneCommand.setBranch(branch);
             }
@@ -204,12 +227,13 @@ public class GitCatalogDao extends AbstractCatalogReader implements CatalogDao {
             try (Git git = cloneCommand.call()) {
                 catalogFile = new File(localRepoFile, catalogPath);
             } catch (Exception ex) {
-                throw new CatalogNotFoundException("Unable to clone remote catalog at " + remoteRepoUri + " to " + localRepoPath, ex);
+                throw new CatalogNotFoundException(
+                        "Unable to clone remote catalog at " + remoteRepoUri + " to " + localRepoPath, ex);
             }
         } else {
             try {
                 LOGGER.debug("local git repo {} exists - updating", localRepoPath);
-                localRepo = new FileRepository(localRepoPath  + "/.git");
+                localRepo = new FileRepository(localRepoPath + "/.git");
                 catalogFile = new File(localRepoFile, catalogPath);
                 git = new Git(localRepo);
                 PullCommand pullCommand = git.pull();
@@ -225,7 +249,8 @@ public class GitCatalogDao extends AbstractCatalogReader implements CatalogDao {
                     LOGGER.error("Exception", gitApiException);
                 }
             } catch (Exception exception) {
-                throw new CatalogReadException("Unable to pull remote catalog at " + remoteRepoUri + " to " + localRepoPath, exception);
+                throw new CatalogReadException(
+                        "Unable to pull remote catalog at " + remoteRepoUri + " to " + localRepoPath, exception);
             }
         }
     }

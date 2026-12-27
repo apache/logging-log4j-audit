@@ -1,47 +1,28 @@
 /*
  * Licensed to the Apache Software Foundation (ASF) under one or more
- * contributor license agreements. See the NOTICE file distributed with
+ * contributor license agreements.  See the NOTICE file distributed with
  * this work for additional information regarding copyright ownership.
- * The ASF licenses this file to You under the Apache license, Version 2.0
+ * The ASF licenses this file to you under the Apache License, Version 2.0
  * (the "License"); you may not use this file except in compliance with
- * the License. You may obtain a copy of the License at
+ * the License.  You may obtain a copy of the License at
  *
  *      http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the license for the specific language governing permissions and
- * limitations under the license.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 package org.apache.logging.log4j.catalog.config;
 
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
+
 import java.io.File;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.List;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import com.fasterxml.jackson.databind.ser.impl.SimpleFilterProvider;
-import com.jcraft.jsch.JSch;
-import com.jcraft.jsch.JSchException;
-import com.jcraft.jsch.Session;
-import com.jcraft.jsch.UserInfo;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.catalog.api.dao.CatalogDao;
 import org.apache.logging.log4j.catalog.api.util.CatalogEventFilter;
 import org.apache.logging.log4j.catalog.git.dao.GitCatalogDao;
-import org.apache.logging.log4j.catalog.security.LocalAuthorizationInterceptor;
-import org.eclipse.jgit.api.TransportConfigCallback;
-import org.eclipse.jgit.transport.JschConfigSessionFactory;
-import org.eclipse.jgit.transport.OpenSshConfig;
-import org.eclipse.jgit.transport.SshSessionFactory;
-import org.eclipse.jgit.transport.SshTransport;
-import org.eclipse.jgit.transport.Transport;
-import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
-import org.eclipse.jgit.util.FS;
 import org.springframework.aop.framework.autoproxy.DefaultAdvisorAutoProxyCreator;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,19 +34,18 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.ResourceBundleMessageSource;
-import org.springframework.http.converter.HttpMessageConverter;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
-import org.springframework.web.servlet.config.annotation.DefaultServletHandlerConfigurer;
+import org.springframework.http.converter.HttpMessageConverters;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
-
-import static org.apache.commons.lang3.StringUtils.isNotBlank;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ser.std.SimpleFilterProvider;
 
 @Configuration
 @ComponentScan(basePackages = {"org.apache.logging.log4j.catalog"})
-//@PropertySource(value = "classpath:catalog-${env:}config.properties", ignoreResourceNotFound = true)
-public class WebMvcAppContext extends WebMvcConfigurerAdapter implements ApplicationContextAware {
+// @PropertySource(value = "classpath:catalog-${env:}config.properties", ignoreResourceNotFound = true)
+public class WebMvcAppContext implements WebMvcConfigurer, ApplicationContextAware {
 
     private static final Logger LOGGER = LogManager.getLogger(WebMvcAppContext.class);
 
@@ -80,13 +60,7 @@ public class WebMvcAppContext extends WebMvcConfigurerAdapter implements Applica
     }
 
     @Override
-    public void configureDefaultServletHandling(DefaultServletHandlerConfigurer configurer) {
-        configurer.enable();
-    }
-
-    @Override
     public void addResourceHandlers(final ResourceHandlerRegistry registry) {
-        super.addResourceHandlers(registry);
         registry.addResourceHandler("/images/**").addResourceLocations("classpath:/static/images/");
         registry.addResourceHandler("/css/**").addResourceLocations("classpath:/static/css/");
         registry.addResourceHandler("/js/**").addResourceLocations("classpath:/static/js/");
@@ -96,6 +70,7 @@ public class WebMvcAppContext extends WebMvcConfigurerAdapter implements Applica
 
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
+        registry.addRedirectViewController("/", "/products");
         registry.addViewController("products").setViewName("products");
         registry.addViewController("categories").setViewName("categories");
         registry.addViewController("events").setViewName("events");
@@ -103,8 +78,8 @@ public class WebMvcAppContext extends WebMvcConfigurerAdapter implements Applica
     }
 
     @Override
-    public void configureMessageConverters(List<HttpMessageConverter<?>> converters) {
-        converters.add(jsonMessageConverter());
+    public void configureMessageConverters(HttpMessageConverters.ServerBuilder builder) {
+        builder.withJsonConverter(jsonMessageConverter());
     }
 
     @Bean
@@ -121,42 +96,25 @@ public class WebMvcAppContext extends WebMvcConfigurerAdapter implements Applica
         return messageSource;
     }
 
-    @Bean
-    public LocalAuthorizationInterceptor localAuthorizationInterceptor() {
-
-        return new LocalAuthorizationInterceptor(configurationService.getCatalogServiceAuthToken());
-    }
-
-    public ObjectMapper objectMapper() {
-        LOGGER.debug("Creating custom ObjectMapper");
-        ObjectMapper mapper = JsonObjectMapperFactory.createMapper();
+    public JsonMapper objectMapper() {
+        LOGGER.debug("Creating custom JsonMapper");
         SimpleFilterProvider filterProvider = new SimpleFilterProvider();
         filterProvider.addFilter("catalogEvent", new CatalogEventFilter());
-        mapper.setFilterProvider(filterProvider);
-        return mapper;
+        return JsonObjectMapperFactory.createMapper()
+                .rebuild()
+                .filterProvider(filterProvider)
+                .build();
     }
 
-    public MappingJackson2HttpMessageConverter jsonMessageConverter() {
-        return new MappingJackson2HttpMessageConverter(objectMapper());
+    public JacksonJsonHttpMessageConverter jsonMessageConverter() {
+        return new JacksonJsonHttpMessageConverter(objectMapper());
     }
-
-    @Value("${gitUserName}")
-    private String gitUserName;
-
-    @Value("${gitPassword:#{null}}")
-    private String gitPassword;
-
-    @Value("${gitPassPhrase:#{null}}")
-    private String gitPassPhrase;
 
     @Value("${localRepoUrl:#{null}}")
     private String localRepoUrl;
 
     @Value("${branch:#{null}}")
     private String branch;
-
-    @Value("${privateKeyPath:#{null}}")
-    private String privateKeyPath;
 
     @Value("${remoteRepoUrl}")
     private String remoteRepoUrl;
@@ -165,68 +123,9 @@ public class WebMvcAppContext extends WebMvcConfigurerAdapter implements Applica
     private String remoteRepoCatalogPath;
 
     @Bean
-    public CatalogDao catalogDao() {
+    public GitCatalogDao catalogDao() {
         GitCatalogDao dataSource = new GitCatalogDao();
-        if (isNotBlank(gitUserName) && isNotBlank(gitPassword)) {
-            dataSource.setCredentialsProvider(new UsernamePasswordCredentialsProvider(gitUserName, gitPassword));
-        }
-        if (isNotBlank(remoteRepoUrl)) {
-            try {
-                URI uri = new URI(remoteRepoUrl);
-                if (uri.getScheme().equalsIgnoreCase("SSH")) {
-                    TransportConfigCallback transportConfigCallback = new TransportConfigCallback() {
-                        final SshSessionFactory sshSessionFactory = new JschConfigSessionFactory() {
-                            @Override
-                            protected JSch createDefaultJSch( FS fs ) throws JSchException {
-                                JSch defaultJSch = super.createDefaultJSch( fs );
-                                if (isNotBlank(privateKeyPath)) {
-                                    defaultJSch.addIdentity(privateKeyPath);
-                                }
-                                return defaultJSch;
-                            }
-
-                            @Override
-                            protected void configure(OpenSshConfig.Host host, Session session) {
-                                session.setConfig("StrictHostKeyChecking", "no");
-                                if (isNotBlank(gitPassPhrase)) {
-                                    session.setUserInfo(new UserInfo() {
-                                        @Override
-                                        public String getPassphrase() {
-                                            return gitPassPhrase;
-                                        }
-
-                                        @Override
-                                        public String getPassword() {return null;}
-
-                                        @Override
-                                        public boolean promptPassword(String message) {return false;}
-
-                                        @Override
-                                        public boolean promptPassphrase(String message) {return true;}
-
-                                        @Override
-                                        public boolean promptYesNo(String message) {return false;}
-
-                                        @Override
-                                        public void showMessage(String message) {}
-                                    });
-
-                                }
-                            }
-                        };
-                        @Override
-                        public void configure(Transport transport) {
-                            SshTransport sshTransport = ( SshTransport )transport;
-                            sshTransport.setSshSessionFactory( sshSessionFactory );
-
-                        }
-                    };
-                    dataSource.setTransportConfigCallback(transportConfigCallback);
-                }
-            } catch (URISyntaxException ex) {
-                LOGGER.error("Invalid URI {}:", remoteRepoUrl, ex);
-            }
-        } else {
+        if (!isNotBlank(remoteRepoUrl)) {
             LOGGER.error("No remote repo URL provided.");
         }
         if (isNotBlank(branch)) {
@@ -239,7 +138,9 @@ public class WebMvcAppContext extends WebMvcConfigurerAdapter implements Applica
             String localRepoPath = System.getProperty("java.io.tmpdir") + "/audit/catalog";
             File file = new File(localRepoPath);
             File parent = file.getParentFile();
-            parent.mkdirs();
+            if (!parent.mkdirs()) {
+                LOGGER.debug("Unable to create directories");
+            }
             dataSource.setLocalRepoPath(localRepoPath);
         }
 

@@ -1,9 +1,10 @@
 /*
- * Copyright 2001-2005 The Apache Software Foundation.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to you under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
  *
  *      http://www.apache.org/licenses/LICENSE-2.0
  *
@@ -15,25 +16,24 @@
  */
 package org.apache.logging.log4j.catalog.api.plugins;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.logging.log4j.catalog.api.ConstraintType;
 import org.apache.logging.log4j.catalog.api.exception.NameNotFoundException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.deser.std.StdDeserializer;
 
 /**
  *
  */
+@SuppressFBWarnings("SE_BAD_FIELD")
 public class ConstraintTypeDeserializer extends StdDeserializer<ConstraintType> {
 
     final ConstraintPlugins plugins = ConstraintPlugins.getInstance();
 
     public ConstraintTypeDeserializer() {
-        this(null);
+        this(ConstraintType.class);
     }
 
     public ConstraintTypeDeserializer(Class<?> vc) {
@@ -41,10 +41,9 @@ public class ConstraintTypeDeserializer extends StdDeserializer<ConstraintType> 
     }
 
     @Override
-    public ConstraintType deserialize(JsonParser jp, DeserializationContext ctxt)
-            throws IOException, JsonProcessingException {
-        JsonNode node = jp.getCodec().readTree(jp);
-        String name = node.get("name").textValue();
+    public ConstraintType deserialize(JsonParser jp, DeserializationContext ctxt) {
+        JsonNode node = ctxt.readTree(jp);
+        String name = node.get("name").stringValue();
         ConstraintType type = plugins.findByName(name);
         if (type == null) {
             throw new NameNotFoundException("Unable to locate plugin for constraint type " + name);

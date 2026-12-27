@@ -1,20 +1,20 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ Licensed to the Apache Software Foundation (ASF) under one or more
-  ~ contributor license agreements. See the NOTICE file distributed with
-  ~ this work for additional information regarding copyright ownership.
-  ~ The ASF licenses this file to You under the Apache license, Version 2.0
-  ~ (the "License"); you may not use this file except in compliance with
-  ~ the License. You may obtain a copy of the License at
-  ~
-  ~      http://www.apache.org/licenses/LICENSE-2.0
-  ~
-  ~ Unless required by applicable law or agreed to in writing, software
-  ~ distributed under the License is distributed on an "AS IS" BASIS,
-  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  ~ See the license for the specific language governing permissions and
-  ~ limitations under the license.
-  -->
+                ~ Licensed to the Apache Software Foundation (ASF) under one or more
+                ~ contributor license agreements.  See the NOTICE file distributed with
+                ~ this work for additional information regarding copyright ownership.
+                ~ The ASF licenses this file to you under the Apache License, Version 2.0
+                ~ (the "License"); you may not use this file except in compliance with
+                ~ the License.  You may obtain a copy of the License at
+                ~
+                ~      http://www.apache.org/licenses/LICENSE-2.0
+                ~
+                ~ Unless required by applicable law or agreed to in writing, software
+                ~ distributed under the License is distributed on an "AS IS" BASIS,
+                ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+                ~ See the License for the specific language governing permissions and
+                ~ limitations under the License.
+                -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
@@ -28,15 +28,15 @@
   <packaging>jar</packaging>
   <name>Log4j Catalog JPA DAO</name>
   <url>http://maven.apache.org</url>
-  <properties>
-    <log4jParentDir>${basedir}/../..</log4jParentDir>
-  </properties>
   <distributionManagement>
     <site>
       <id>apache.website</id>
       <url>scp://people.apache.org/www/logging.apache.org/log4j-audit/log4j-catalog/log4j-catalog-jpa</url>
     </site>
   </distributionManagement>
+  <properties>
+    <log4jParentDir>${basedir}/../..</log4jParentDir>
+  </properties>
   <dependencies>
     <dependency>
       <groupId>commons-logging</groupId>
@@ -71,6 +71,14 @@
       <artifactId>spring-test</artifactId>
     </dependency>
     <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-jdbc</artifactId>
+    </dependency>
+    <dependency>
       <groupId>org.springframework.data</groupId>
       <artifactId>spring-data-jpa</artifactId>
     </dependency>
@@ -80,20 +88,12 @@
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>com.fasterxml.jackson.core</groupId>
+      <groupId>tools.jackson.core</groupId>
       <artifactId>jackson-core</artifactId>
     </dependency>
     <dependency>
-      <groupId>com.fasterxml.jackson.core</groupId>
+      <groupId>tools.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>com.mchange</groupId>
-      <artifactId>c3p0</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>com.mchange</groupId>
-      <artifactId>mchange-commons-java</artifactId>
     </dependency>
     <dependency>
       <groupId>org.hsqldb</groupId>
@@ -102,8 +102,8 @@
       <!-- <scope>test</scope> -->
     </dependency>
     <dependency>
-      <groupId>javax</groupId>
-      <artifactId>javaee-api</artifactId>
+      <groupId>jakarta.platform</groupId>
+      <artifactId>jakarta.jakartaee-api</artifactId>
       <scope>provided</scope>
     </dependency>
     <dependency>
@@ -115,10 +115,6 @@
       <artifactId>modelmapper-spring</artifactId>
     </dependency>
     <dependency>
-      <groupId>org.modelmapper.extensions</groupId>
-      <artifactId>modelmapper-jackson</artifactId>
-    </dependency>
-    <dependency>
       <groupId>org.apache.logging.log4j</groupId>
       <artifactId>log4j-api</artifactId>
     </dependency>
@@ -128,13 +124,12 @@
     </dependency>
     <dependency>
       <groupId>org.apache.logging.log4j</groupId>
-      <artifactId>log4j-core</artifactId>
-      <type>test-jar</type>
+      <artifactId>log4j-core-test</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.apache.logging.log4j</groupId>
-      <artifactId>log4j-slf4j-impl</artifactId>
+      <artifactId>log4j-slf4j2-impl</artifactId>
     </dependency>
     <dependency>
       <groupId>com.google.jimfs</groupId>
@@ -215,34 +210,6 @@
           <artifactId>org.eclipse.persistence.jpa</artifactId>
         </dependency>
       </dependencies>
-      <build>
-        <plugins>
-
-          <!-- Static weaver for EclipseLink -->
-          <plugin>
-            <groupId>com.ethlo.persistence.tools</groupId>
-            <artifactId>eclipselink-maven-plugin</artifactId>
-            <version>2.6.4.2</version>
-            <executions>
-              <execution>
-                <phase>process-classes</phase>
-                <goals>
-                  <goal>weave</goal>
-                </goals>
-              </execution>
-            </executions>
-
-            <dependencies>
-              <dependency>
-                <groupId>org.eclipse.persistence</groupId>
-                <artifactId>org.eclipse.persistence.jpa</artifactId>
-                <version>${eclipselink.version}</version>
-              </dependency>
-            </dependencies>
-
-          </plugin>
-        </plugins>
-      </build>
 
       <repositories>
         <repository>
@@ -257,6 +224,34 @@
           <url>https://ethlo.com/maven</url>
         </pluginRepository>
       </pluginRepositories>
+      <build>
+        <plugins>
+
+          <!-- Static weaver for EclipseLink -->
+          <plugin>
+            <groupId>com.ethlo.persistence.tools</groupId>
+            <artifactId>eclipselink-maven-plugin</artifactId>
+            <version>2.6.4.2</version>
+
+            <dependencies>
+              <dependency>
+                <groupId>org.eclipse.persistence</groupId>
+                <artifactId>org.eclipse.persistence.jpa</artifactId>
+                <version>${eclipselink.version}</version>
+              </dependency>
+            </dependencies>
+            <executions>
+              <execution>
+                <goals>
+                  <goal>weave</goal>
+                </goals>
+                <phase>process-classes</phase>
+              </execution>
+            </executions>
+
+          </plugin>
+        </plugins>
+      </build>
 
     </profile>
   </profiles>

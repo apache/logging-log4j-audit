@@ -1,9 +1,10 @@
 /*
- * Copyright 2001-2005 The Apache Software Foundation.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to you under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
  *
  *      http://www.apache.org/licenses/LICENSE-2.0
  *
@@ -15,6 +16,7 @@
  */
 package org.apache.logging.log4j.catalog.api.dao;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -26,18 +28,14 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Collection;
 import java.util.Map;
-
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.catalog.api.CatalogData;
 import org.apache.logging.log4j.util.LoaderUtil;
 
 /**
  * Reads the catalog from the local file system.
  */
+@SuppressFBWarnings("CT_CONSTRUCTOR_THROW")
 public class ClassPathCatalogReader extends AbstractCatalogReader {
 
     private static final Logger LOGGER = LogManager.getLogger(ClassPathCatalogReader.class);
@@ -49,8 +47,9 @@ public class ClassPathCatalogReader extends AbstractCatalogReader {
     private final LocalDateTime lastUpdated;
 
     public ClassPathCatalogReader(Map<String, String> attributes) throws IOException {
-        String catalogFile = attributes != null ?
-            attributes.getOrDefault(CATALOG_ATTRIBUTE_NAME, DEFAULT_CATALOG_FILE) : DEFAULT_CATALOG_FILE;
+        String catalogFile = attributes != null
+                ? attributes.getOrDefault(CATALOG_ATTRIBUTE_NAME, DEFAULT_CATALOG_FILE)
+                : DEFAULT_CATALOG_FILE;
         Collection<URL> catalogs = LoaderUtil.findResources(catalogFile);
         if (catalogs.isEmpty()) {
             LOGGER.error("No catalog named {} could be found on the class path", catalogFile);
@@ -66,16 +65,13 @@ public class ClassPathCatalogReader extends AbstractCatalogReader {
         LocalDateTime localDateTime = null;
         try {
             URLConnection connection = catalogURL.openConnection();
-            localDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(connection.getLastModified()),
-                    ZoneId.systemDefault());
+            localDateTime =
+                    LocalDateTime.ofInstant(Instant.ofEpochMilli(connection.getLastModified()), ZoneId.systemDefault());
         } catch (IOException ioe) {
             LOGGER.warn("Unable to open connection to {}", catalogURL.toString());
         }
         lastUpdated = localDateTime;
-        JsonFactory factory = new JsonFactory();
-        factory.enable(JsonParser.Feature.ALLOW_COMMENTS);
-        ObjectMapper objectMapper = new ObjectMapper(factory);
-        catalogData = objectMapper.readValue(catalog, CatalogData.class);
+        catalogData = parseCatalog(catalog);
     }
 
     private String readCatalog(URL catalogUrl) throws IOException {

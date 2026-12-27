@@ -1,0 +1,48 @@
+<!--
+  ~ Licensed to the Apache Software Foundation (ASF) under one or more
+  ~ contributor license agreements. See the NOTICE file distributed with
+  ~ this work for additional information regarding copyright ownership.
+  ~ The ASF licenses this file to You under the Apache license, Version 2.0
+  ~ (the "License"); you may not use this file except in compliance with
+  ~ the License. You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the license for the specific language governing permissions and
+  ~ limitations under the license.
+  -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Audit Catalog - Git Sign In</title>
+    <link href="css/app.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    <div class="log4j-login">
+        <div class="log4j-catalog-title">Sign in to Git</div>
+        <p>Repository: <span th:text="${@gitSession.repository}"></span></p>
+        <p class="log4j-login-error" th:if="${@gitSession.error}" th:text="${@gitSession.error}"></p>
+        <form class="log4j-catalog-form" method="post" action="login">
+            <p th:unless="${@gitSession.ssh}">
+                <label for="userName">User name</label>
+                <input type="text" id="userName" name="userName" autocomplete="username" required
+                       th:value="${@gitSession.userName}" />
+            </p>
+            <p>
+                <label for="password"
+                       th:text="${@gitSession.ssh} ? 'Pass phrase for the SSH key' : 'Password or access token'"></label>
+                <input type="password" id="password" name="password" autocomplete="current-password"
+                       th:required="${!@gitSession.ssh}" />
+            </p>
+            <p th:unless="${@gitSession.ssh}">
+                <input type="checkbox" id="remember" name="remember" value="true" />
+                <label for="remember" class="log4j-login-remember">Save using my Git credential helper</label>
+            </p>
+            <button type="submit">Sign In</button>
+        </form>
+    </div>
+    <div th:insert="~{template :: ftr}"></div>
+</body>
+</html>

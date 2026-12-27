@@ -1,29 +1,31 @@
 /*
  * Licensed to the Apache Software Foundation (ASF) under one or more
- * contributor license agreements. See the NOTICE file distributed with
+ * contributor license agreements.  See the NOTICE file distributed with
  * this work for additional information regarding copyright ownership.
- * The ASF licenses this file to You under the Apache license, Version 2.0
+ * The ASF licenses this file to you under the Apache License, Version 2.0
  * (the "License"); you may not use this file except in compliance with
- * the License. You may obtain a copy of the License at
+ * the License.  You may obtain a copy of the License at
  *
  *      http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the license for the specific language governing permissions and
- * limitations under the license.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 package org.apache.logging.log4j.audit.generator;
 
+import static org.apache.logging.log4j.audit.generator.Constants.PUBLIC;
+
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.apache.logging.log4j.audit.util.NamingUtils;
 import org.apache.logging.log4j.audit.util.StringUtil;
-import static org.apache.logging.log4j.audit.generator.Constants.PUBLIC;
 
+@SuppressFBWarnings({"EI_EXPOSE_REP", "EI_EXPOSE_REP2", "EQ_COMPARETO_USE_OBJECT_EQUALS"})
 public class MethodDefinition implements Comparable<MethodDefinition> {
 
     private String visibility = PUBLIC;
@@ -50,7 +52,8 @@ public class MethodDefinition implements Comparable<MethodDefinition> {
 
     private String javadocComments = null;
 
-    public class StandardSingleton extends MethodDefinition {
+    @SuppressFBWarnings({"SIC_INNER_SHOULD_BE_STATIC", "SING_SINGLETON_HAS_NONPRIVATE_CONSTRUCTOR"})
+    private class StandardSingleton extends MethodDefinition {
         /**
          * this must be used with the local variable
          */
@@ -58,12 +61,10 @@ public class MethodDefinition implements Comparable<MethodDefinition> {
             super(returnType, name);
             setStatic(true);
             String prefix = "get";
-            setName(prefix + name.substring(0, 1).toUpperCase()
-                    + name.substring(1));
+            setName(prefix + name.substring(0, 1).toUpperCase() + name.substring(1));
             StringBuilder sb = new StringBuilder();
             sb.append("\tif (").append(name).append(" == null) {\n");
-            sb.append("\t\t").append(name).append(" = new ").append(returnType)
-                    .append("(");
+            sb.append("\t\t").append(name).append(" = new ").append(returnType).append("(");
             boolean first = true;
             if (parameters != null) {
                 for (String element : parameters) {
@@ -79,11 +80,9 @@ public class MethodDefinition implements Comparable<MethodDefinition> {
         }
     }
 
-    private static MethodDefinition definition = new MethodDefinition("dumb",
-            "dumb");
+    private static MethodDefinition definition = new MethodDefinition("dumb", "dumb");
 
-    public static MethodDefinition getStandardSingleton(String returnType,
-                                                        String name, List<String> parameters) {
+    public static MethodDefinition getStandardSingleton(String returnType, String name, List<String> parameters) {
         return definition.new StandardSingleton(returnType, name, parameters);
     }
 
@@ -124,7 +123,6 @@ public class MethodDefinition implements Comparable<MethodDefinition> {
                 setContent(content + "return null;");
             }
         }
-
     }
 
     public MethodDefinition(Method method) {
@@ -142,8 +140,7 @@ public class MethodDefinition implements Comparable<MethodDefinition> {
         }
         int pName = 'a';
         for (Class<?> param : method.getParameterTypes()) {
-            addParameter(new Parameter(Character.toString((char) pName++),
-                    param.getName(), ""));
+            addParameter(new Parameter(Character.toString((char) pName++), param.getName(), ""));
         }
 
         for (Class<?> param : method.getExceptionTypes()) {
@@ -250,8 +247,10 @@ public class MethodDefinition implements Comparable<MethodDefinition> {
 
         if (getParameters() != null) {
             for (Parameter param : getParameters()) {
-                sb.append("\n     * @param ").append(param.getName())
-                        .append(" ").append(param.getDescription());
+                sb.append("\n     * @param ")
+                        .append(param.getName())
+                        .append(" ")
+                        .append(param.getDescription());
             }
         }
 
@@ -311,8 +310,7 @@ public class MethodDefinition implements Comparable<MethodDefinition> {
 
     @Override
     public int compareTo(MethodDefinition arg0) {
-        int res = NamingUtils.getMethodShortName(getName()).compareTo(
-                NamingUtils.getMethodShortName(arg0.getName()));
+        int res = NamingUtils.getMethodShortName(getName()).compareTo(NamingUtils.getMethodShortName(arg0.getName()));
         if (res == 0) {
             return getName().compareTo(arg0.getName());
         }
@@ -326,5 +324,4 @@ public class MethodDefinition implements Comparable<MethodDefinition> {
     public void setJavadocComments(String javadocComments) {
         this.javadocComments = javadocComments;
     }
-
 }

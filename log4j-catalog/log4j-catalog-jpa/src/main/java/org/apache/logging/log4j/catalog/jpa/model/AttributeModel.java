@@ -1,93 +1,106 @@
 /*
  * Licensed to the Apache Software Foundation (ASF) under one or more
- * contributor license agreements. See the NOTICE file distributed with
+ * contributor license agreements.  See the NOTICE file distributed with
  * this work for additional information regarding copyright ownership.
- * The ASF licenses this file to You under the Apache license, Version 2.0
+ * The ASF licenses this file to you under the Apache License, Version 2.0
  * (the "License"); you may not use this file except in compliance with
- * the License. You may obtain a copy of the License at
+ * the License.  You may obtain a copy of the License at
  *
  *      http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the license for the specific language governing permissions and
- * limitations under the license.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 package org.apache.logging.log4j.catalog.jpa.model;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import java.io.Serializable;
+import java.util.HashSet;
+import java.util.Set;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.logging.log4j.catalog.api.DataType;
 import org.apache.logging.log4j.catalog.jpa.converter.BooleanToStringConverter;
 import org.apache.logging.log4j.catalog.jpa.converter.DataTypeConverter;
 
-import javax.persistence.CascadeType;
-import javax.persistence.CollectionTable;
-import javax.persistence.Column;
-import javax.persistence.Convert;
-import javax.persistence.ElementCollection;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.OneToMany;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-import java.io.Serializable;
-import java.util.HashSet;
-import java.util.Set;
-
 @Entity
-@Table(name = "EVENT_ATTRIBUTE",
-        uniqueConstraints = { @UniqueConstraint(columnNames = { "NAME" })})
+@Table(
+        name = "EVENT_ATTRIBUTE",
+        uniqueConstraints = {@UniqueConstraint(columnNames = {"NAME"})})
+@SuppressFBWarnings({"EI_EXPOSE_REP", "I_EXPOSE_REP2", "ES_COMPARING_PARAMETER_STRING_WITH_EQ"})
 public class AttributeModel implements Serializable {
     private static final long serialVersionUID = -756109102178482698L;
 
     @Id
-    @GeneratedValue(strategy= GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID", updatable = false, nullable = false)
     private Long id;
+
     @Column(name = "NAME")
     private String name;
+
     @Column(name = "DISPLAY_NAME")
     private String displayName;
+
     @Column(name = "DESCRIPTION")
     private String description;
+
     @Column(name = "CATALOG_ID")
     private String catalogId;
+
     @Column(name = "DATATYPE")
-    @Convert(converter=DataTypeConverter.class)
+    @Convert(converter = DataTypeConverter.class)
     private DataType dataType;
+
     @Column(name = "INDEXED")
-    @Convert(converter=BooleanToStringConverter.class)
+    @Convert(converter = BooleanToStringConverter.class)
     private boolean indexed;
+
     @Column(name = "SORTABLE")
-    @Convert(converter=BooleanToStringConverter.class)
+    @Convert(converter = BooleanToStringConverter.class)
     private boolean sortable;
+
     @Column(name = "REQUIRED")
-    @Convert(converter=BooleanToStringConverter.class)
+    @Convert(converter = BooleanToStringConverter.class)
     private boolean required;
+
     @Column(name = "REQUEST_CONTEXT")
-    @Convert(converter=BooleanToStringConverter.class)
+    @Convert(converter = BooleanToStringConverter.class)
     private boolean requestContext;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "attribute_examples", joinColumns = @JoinColumn(name = "attribute_id"))
     @Column(name = "example")
     private Set<String> examples = new HashSet<>();
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "attribute_aliases", joinColumns = @JoinColumn(name = "attribute_id"))
     @Column(name = "alias")
     private Set<String> aliases = new HashSet<>();
+
     @OneToMany(fetch = FetchType.EAGER, mappedBy = "attribute", cascade = CascadeType.ALL)
     private Set<ConstraintModel> constraints;
 
     public AttributeModel() {
         catalogId = "DEFAULT";
     }
-
 
     /**
      * Returns the id of the AttributeDto.
@@ -317,7 +330,10 @@ public class AttributeModel implements Serializable {
         if (o == null) return false;
         if (!(o instanceof AttributeModel)) return false;
 
-        AttributeModel other = (AttributeModel)o;
-        return new EqualsBuilder().append(name, other.name).append(catalogId, other.catalogId).isEquals();
+        AttributeModel other = (AttributeModel) o;
+        return new EqualsBuilder()
+                .append(name, other.name)
+                .append(catalogId, other.catalogId)
+                .isEquals();
     }
 }
