@@ -16,9 +16,11 @@
  */
 package org.apache.logging.log4j.audit.generator;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.logging.log4j.audit.util.NamingUtils;
 import org.apache.logging.log4j.audit.util.StringUtil;
 
+@SuppressFBWarnings({"EI_EXPOSE_REP", "EI_EXPOSE_REP2"})
 public class AccessorDefinition {
 
     public class StandardGetter extends MethodDefinition {

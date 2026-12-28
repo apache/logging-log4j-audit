@@ -26,6 +26,7 @@
             <a href="categories">Categories</a>
             <a href="events">Events</a>
             <a href="attributes">Attributes</a>
+            <a href="login" th:if="${@gitSession.loginSupported}">Git Sign In</a>
             <a id="save-all" href="#">Save All Changes</a>
           </div>
     </div>

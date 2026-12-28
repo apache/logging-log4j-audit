@@ -47,7 +47,7 @@ public class ConstraintServiceImpl implements ConstraintService {
 
     @Override
     public Optional<ConstraintModel> getConstraint(Long constraintId) {
-        return constraintRepository.findOne(constraintId);
+        return constraintRepository.findById(constraintId);
     }
 
     @Override

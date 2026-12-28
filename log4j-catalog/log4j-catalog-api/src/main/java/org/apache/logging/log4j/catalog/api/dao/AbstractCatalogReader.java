@@ -16,6 +16,8 @@
  */
 package org.apache.logging.log4j.catalog.api.dao;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import org.apache.logging.log4j.catalog.api.Attribute;
@@ -24,7 +26,11 @@ import org.apache.logging.log4j.catalog.api.CatalogReader;
 import org.apache.logging.log4j.catalog.api.Category;
 import org.apache.logging.log4j.catalog.api.Event;
 import org.apache.logging.log4j.catalog.api.Product;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.json.JsonReadFeature;
+import tools.jackson.databind.json.JsonMapper;
 
+@SuppressFBWarnings("EI_EXPOSE_REP")
 public abstract class AbstractCatalogReader implements CatalogReader {
     protected CatalogData catalogData = null;
 
@@ -80,5 +86,23 @@ public abstract class AbstractCatalogReader implements CatalogReader {
     @Override
     public CatalogData read() {
         return catalogData;
+    }
+
+    /**
+     * Parses a JSON catalog, which may contain comments.
+     * @param catalog The catalog JSON.
+     * @return The CatalogData.
+     * @throws IOException if the catalog is not valid.
+     */
+    static CatalogData parseCatalog(String catalog) throws IOException {
+        JsonMapper mapper = JsonMapper.builderWithJackson2Defaults()
+                .enable(JsonReadFeature.ALLOW_JAVA_COMMENTS)
+                .build();
+        try {
+            return mapper.readValue(catalog, CatalogData.class);
+        } catch (JacksonException ex) {
+            // Jackson 3 exceptions are unchecked, callers expect an IOException.
+            throw new IOException("Unable to parse catalog", ex);
+        }
     }
 }

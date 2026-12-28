@@ -234,19 +234,25 @@
            <li>Use an editor to create a file named application.properties in this directory.</li>
            <li>Copy the following lines into the file. The value for remoteRepoUrl should the Git repo where your
              version of catalog.json should be stored. remoteRepoCatalogPath is the location within that Git repository
-             where the catalog.json file resides. gitPassPhrase is the pass phrase needed to access the repository
-             when SSH is used. gitUserName and gitPassPhrase are the credentials required to access the Git
-             repository when using HTTP or HTTPS. If the credentials or pass phrase are not provided typically you
-             will be able to view the catalog but not update it.
+             where the catalog.json file resides.
+             The editor needs permission to push to the repository. When HTTP or HTTPS is used it uses gitUserName
+             and gitPassword if they are provided, and otherwise the credentials saved by your Git credential helper.
+             If neither can be used you will be asked to sign in, using an access token as the password if the
+             Git server requires one. gitPassPhrase is the pass phrase of the SSH key. You will be asked for it if it
+             is needed and has not been provided.
+             Commits are signed using your gpg program and key when commit.gpgsign is true in your Git configuration.
+             When SSH is used the default identities in the user's .ssh directory are used unless privateKeyPath (the
+             location of a private key) or privateKey (the private key itself) is provided. The Git server's host key
+             must be present in the known_hosts file in the user's .ssh directory, or in the file identified by
+             knownHostsPath, or the connection will be rejected.
               <pre><code>
     remoteRepoUrl=https://github.com/apache/logging-log4j-audit-sample.git
     remoteRepoCatalogPath=audit-service-api/src/main/resources/catalog.json
-    branch=<![CDATA[<branchname>]]>
-    gitUserName=  
-    gitPassword=  
-    gitPassPhrase=</code></pre></li>
+    branch=<![CDATA[<branchname>]]></code></pre></li>
            <li>Start the application.
-             <pre><code>java -jar log4j-catalog-editor-${Log4jAuditVersion}.jar</code></pre></li>
+             <pre><code>java -jar log4j-catalog-editor-${Log4jAuditVersion}.jar</code></pre>
+             The editor opens in your default browser. Set openBrowser=false to prevent that. It only accepts
+             connections from the local machine.</li>
          </ol>
        </subsection>
        <a name="CatalogEditor"/>

@@ -16,6 +16,7 @@
  */
 package org.apache.logging.log4j.audit.request;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -33,6 +34,7 @@ public class RequestContextMappings {
     private final Map<String, RequestContextMapping> mappings = new HashMap<>();
     private final String headerPrefix;
 
+    @SuppressFBWarnings({"CT_CONSTRUCTOR_THROW"})
     public RequestContextMappings(String fqcn) {
         this(getClass(fqcn));
     }
@@ -48,6 +50,7 @@ public class RequestContextMappings {
         }
     }
 
+    @SuppressFBWarnings({"CT_CONSTRUCTOR_THROW"})
     public RequestContextMappings(Class<?> clazz) {
         if (clazz == null) {
             throw new IllegalArgumentException("A RequestContext class must be provided");

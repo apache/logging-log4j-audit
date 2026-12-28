@@ -19,20 +19,33 @@ package org.apache.logging.log4j.catalog.jpa;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import org.apache.logging.log4j.catalog.api.Attribute;
 import org.apache.logging.log4j.catalog.api.CatalogData;
+import org.apache.logging.log4j.catalog.api.Category;
+import org.apache.logging.log4j.catalog.api.Constraint;
 import org.apache.logging.log4j.catalog.api.DataType;
+import org.apache.logging.log4j.catalog.api.Event;
+import org.apache.logging.log4j.catalog.api.Product;
+import org.apache.logging.log4j.catalog.api.plugins.ConstraintPlugins;
 import org.apache.logging.log4j.catalog.jpa.config.ApplicationConfiguration;
+import org.apache.logging.log4j.catalog.jpa.converter.AttributeConverter;
 import org.apache.logging.log4j.catalog.jpa.dao.AttributeRepository;
 import org.apache.logging.log4j.catalog.jpa.dao.CategoryRepository;
 import org.apache.logging.log4j.catalog.jpa.dao.EventRepository;
 import org.apache.logging.log4j.catalog.jpa.model.AttributeModel;
 import org.apache.logging.log4j.catalog.jpa.model.EventAttributeModel;
 import org.apache.logging.log4j.catalog.jpa.model.EventModel;
+import org.apache.logging.log4j.catalog.jpa.service.CatalogReconciler;
 import org.apache.logging.log4j.catalog.jpa.service.CatalogService;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -68,12 +81,21 @@ public class CatalogTest {
     @Autowired
     private CatalogService catalogService;
 
+    @Autowired
+    private CatalogReconciler catalogReconciler;
+
+    @Autowired
+    private AttributeConverter attributeConverter;
+
     @BeforeClass
     public static void initTest() {
         System.setProperty("environment", "lab");
         System.setProperty("site", "dev1");
         System.setProperty("applicationName", "CatalogService");
-        System.setProperty("spring.profiles.active", "eclipseLink");
+        // Set by the build when it uses Hibernate.
+        if (System.getProperty("spring.profiles.active") == null) {
+            System.setProperty("spring.profiles.active", "eclipseLink");
+        }
     }
 
     @Test
@@ -86,7 +108,7 @@ public class CatalogTest {
 
     @Test
     public void testRetrieveEvent() {
-        Optional<EventModel> optEvent = eventRepository.findOne(1L);
+        Optional<EventModel> optEvent = eventRepository.findById(1L);
         assertTrue(optEvent.isPresent());
         EventModel event = optEvent.get();
         assertNotNull(event);
@@ -174,7 +196,7 @@ public class CatalogTest {
 
     @Test
     public void testRetrieveAttribute() {
-        Optional<AttributeModel> optAttr = attributeRepository.findOne(1L);
+        Optional<AttributeModel> optAttr = attributeRepository.findById(1L);
         assertTrue(optAttr.isPresent());
         AttributeModel attr = optAttr.get();
         assertNotNull(attr);
@@ -189,6 +211,85 @@ public class CatalogTest {
 
     @Test
     public void testDeleteAttribute() {}
+
+    @Test
+    public void testReconcile() {
+        CatalogData data = catalogService.getCatalogData();
+        // The same items with the ids of another database.
+        Map<String, Long> ids = new HashMap<>();
+        for (Attribute attribute : data.getAttributes()) {
+            ids.put("attribute " + attribute.getName(), attribute.getId());
+            attribute.setId(attribute.getId() % data.getAttributes().size() + 1);
+        }
+        for (Event event : data.getEvents()) {
+            ids.put("event " + event.getName(), event.getId());
+            event.setId(event.getId() % data.getEvents().size() + 1);
+        }
+        for (Category category : data.getCategories()) {
+            ids.put("category " + category.getName(), category.getId());
+            category.setId(category.getId() + 100);
+        }
+        for (Product product : data.getProducts()) {
+            ids.put("product " + product.getName(), product.getId());
+            product.setId(product.getId() + 100);
+        }
+        Attribute added = new Attribute();
+        added.setName("added");
+        added.setId(1L);
+        data.getAttributes().add(added);
+        catalogReconciler.reconcile(data);
+        assertNull(added.getId());
+        data.getAttributes().remove(added);
+        data.getAttributes()
+                .forEach(item -> assertEquals(item.getName(), ids.get("attribute " + item.getName()), item.getId()));
+        data.getEvents()
+                .forEach(item -> assertEquals(item.getName(), ids.get("event " + item.getName()), item.getId()));
+        data.getCategories()
+                .forEach(item -> assertEquals(item.getName(), ids.get("category " + item.getName()), item.getId()));
+        data.getProducts()
+                .forEach(item -> assertEquals(item.getName(), ids.get("product " + item.getName()), item.getId()));
+    }
+
+    @Test
+    public void testUpdateConstraints() {
+        String name = "constrained" + System.nanoTime();
+        saveAttribute(name, constraint("minLength", "1"), constraint("maxLength", "5"));
+        Attribute saved = getAttribute(name);
+        assertEquals(2, saved.getConstraints().size());
+        saveAttribute(name, constraint("minLength", "2"), constraint("pattern", ".*"));
+        Attribute updated = getAttribute(name);
+        assertEquals(saved.getId(), updated.getId());
+        Map<String, String> values = new HashMap<>();
+        updated.getConstraints().forEach(c -> values.put(c.getConstraintType().getName(), c.getValue()));
+        assertEquals(Map.of("minLength", "2", "pattern", ".*"), values);
+        attributeRepository.deleteById(updated.getId());
+    }
+
+    private static Constraint constraint(String type, String value) {
+        return new Constraint()
+                .setConstraintType(ConstraintPlugins.getInstance().findByName(type))
+                .setValue(value);
+    }
+
+    private void saveAttribute(String name, Constraint... constraints) {
+        Attribute attribute = new Attribute();
+        attribute.setName(name);
+        attribute.setDisplayName(name);
+        attribute.setDescription(name);
+        attribute.setDataType(DataType.STRING);
+        attribute.setConstraints(new HashSet<>(Arrays.asList(constraints)));
+        CatalogData data = new CatalogData();
+        data.setAttributes(List.of(attribute));
+        catalogReconciler.reconcile(data);
+        attributeRepository.save(attributeConverter.convert(attribute));
+    }
+
+    private Attribute getAttribute(String name) {
+        return catalogService.getCatalogData().getAttributes().stream()
+                .filter(attribute -> name.equals(attribute.getName()))
+                .findFirst()
+                .get();
+    }
 
     @Test
     public void testRetrieveCatalog() {

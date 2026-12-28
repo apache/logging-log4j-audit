@@ -16,6 +16,9 @@
  */
 package org.apache.logging.log4j.audit.generator;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+
+@SuppressFBWarnings({"EQ_COMPARETO_USE_OBJECT_EQUALS"})
 public class VariableDefinition implements Comparable<VariableDefinition> {
     private String visability;
     private boolean makeStatic = false;

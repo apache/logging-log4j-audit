@@ -233,10 +233,10 @@
         change can be included in any public release.</p>
       </subsection>
       <a name="changelogs"/>
-      <subsection name="changes.xml and Git logs">
-      <p>Many code changes should be noted in the changes.xml file, and all should be
+      <subsection name="Changelog entries and Git logs">
+      <p>Many code changes should be noted in a changelog entry file, and all should be
         documented in Git commit messages. Often the text of the Git
-        log and the changes.xml entry are the same, but the distinct requirements
+        log and the changelog entry are the same, but the distinct requirements
         sometimes result in different information.</p>
       <h3 id="subversion-log">Git log</h3>
       <p>The Git commit log message contains any information needed by</p>
@@ -264,8 +264,10 @@ crash if requests contain an invalid content length.
 Submitted by: Jane Doe <janedoe example.com>
 Reviewed by: susiecommitter
         ]]></pre>
-      <h3 id="changes">changes.xml</h3>
-      <p>changes.xml is the subset of the information that end users need to see when
+      <h3 id="changes">Changelog entries</h3>
+      <p>Each change has its own file in the src/changelog/.1.x.x directory, in the
+        <a href="https://logging.apache.org/log4j/tools/log4j-changelog.html#changelog-entry-file">log4j-changelog</a>
+        format. The entries are the subset of the information that end users need to see when
         they upgrade from one release to the next:</p>
       <ul>
         <li>
@@ -280,9 +282,9 @@ Reviewed by: susiecommitter
             time of the commit, add later.)</p>
         </li>
       </ul>
-      <p>All entries in changes.xml should include the appropriate Jira issue number and should
-        credit contributions made by non-committers by referencing them in the due-to attribute
-        even if modifications needed to be made to the contribution.</p>
+      <p>All entries should include the appropriate issue number, if there is one. Contributions made by
+        non-committers should be credited in the .release-notes.md.ftl file in the same directory, even if
+        modifications needed to be made to the contribution.</p>
       <p>The attribution for the change is anyone responsible for the code changes.</p>
       </subsection>
       <a name="committing-security-fixes"/>

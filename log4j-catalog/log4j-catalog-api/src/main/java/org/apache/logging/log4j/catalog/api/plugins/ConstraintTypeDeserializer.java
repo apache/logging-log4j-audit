@@ -16,24 +16,24 @@
  */
 package org.apache.logging.log4j.catalog.api.plugins;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
-import java.io.IOException;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.logging.log4j.catalog.api.ConstraintType;
 import org.apache.logging.log4j.catalog.api.exception.NameNotFoundException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.deser.std.StdDeserializer;
 
 /**
  *
  */
+@SuppressFBWarnings("SE_BAD_FIELD")
 public class ConstraintTypeDeserializer extends StdDeserializer<ConstraintType> {
 
     final ConstraintPlugins plugins = ConstraintPlugins.getInstance();
 
     public ConstraintTypeDeserializer() {
-        this(null);
+        this(ConstraintType.class);
     }
 
     public ConstraintTypeDeserializer(Class<?> vc) {
@@ -41,10 +41,9 @@ public class ConstraintTypeDeserializer extends StdDeserializer<ConstraintType> 
     }
 
     @Override
-    public ConstraintType deserialize(JsonParser jp, DeserializationContext ctxt)
-            throws IOException, JsonProcessingException {
-        JsonNode node = jp.getCodec().readTree(jp);
-        String name = node.get("name").textValue();
+    public ConstraintType deserialize(JsonParser jp, DeserializationContext ctxt) {
+        JsonNode node = ctxt.readTree(jp);
+        String name = node.get("name").stringValue();
         ConstraintType type = plugins.findByName(name);
         if (type == null) {
             throw new NameNotFoundException("Unable to locate plugin for constraint type " + name);

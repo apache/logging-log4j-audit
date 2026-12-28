@@ -74,7 +74,7 @@ public class EventServiceImpl extends AbstractPagingAndSortingService implements
 
     @Override
     public Optional<EventModel> getEvent(Long eventId) {
-        return eventRepository.findOne(eventId);
+        return eventRepository.findById(eventId);
     }
 
     @Override

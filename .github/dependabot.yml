@@ -31,17 +31,8 @@ updates:
   registries:
     - maven-central
   ignore:
-    # EclipseLink 3.x is Jakarta EE 9
-    - dependency-name: "org.eclipse.persistence:*"
-      versions: "[3, )"
-    # Spring Boot 3.x is Jakarta EE 9
-    - dependency-name: "org.springframework.boot:*"
-      versions: "[3, )"
-    # The EclipseLink Maven plugin version 3.x requires Java 17
+    # The EclipseLink Maven plugin version 3.x fails to weave with EclipseLink 5
     - dependency-name: "com.ethlo.persistence.tools:*"
-      versions: "[3, )"
-    # SpringFox 3.x needs a code update
-    - dependency-name: "io.springfox:*"
       versions: "[3, )"
 
 - package-ecosystem: github-actions

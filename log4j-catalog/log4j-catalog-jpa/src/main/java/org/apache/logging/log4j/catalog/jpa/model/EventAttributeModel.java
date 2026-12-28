@@ -16,16 +16,17 @@
  */
 package org.apache.logging.log4j.catalog.jpa.model;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.io.Serializable;
-import javax.persistence.Column;
-import javax.persistence.Convert;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
 import org.apache.logging.log4j.catalog.jpa.converter.BooleanToStringConverter;
 
 /**
@@ -33,6 +34,7 @@ import org.apache.logging.log4j.catalog.jpa.converter.BooleanToStringConverter;
  */
 @Entity
 @Table(name = "event_attributes")
+@SuppressFBWarnings({"EI_EXPOSE_REP", "I_EXPOSE_REP2", "ES_COMPARING_PARAMETER_STRING_WITH_EQ"})
 public class EventAttributeModel implements Serializable {
 
     @Id

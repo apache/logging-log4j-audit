@@ -18,7 +18,7 @@ package org.apache.logging.log4j.catalog.controller;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.data.rest.webmvc.support.ExceptionMessage;
+import org.apache.logging.log4j.catalog.api.exception.ExceptionMessage;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

@@ -62,7 +62,7 @@ public class CategoryServiceImpl extends AbstractPagingAndSortingService impleme
 
     @Override
     public Optional<CategoryModel> getCategory(Long categoryId) {
-        return categoryRepository.findOne(categoryId);
+        return categoryRepository.findById(categoryId);
     }
 
     @Override

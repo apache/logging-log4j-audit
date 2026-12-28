@@ -16,11 +16,13 @@
  */
 package org.apache.logging.log4j.audit.dto;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.Map;
 
 /**
  * Container for Audit Event data.
  */
+@SuppressFBWarnings({"EI_EXPOSE_REP", "EI_EXPOSE_REP2"})
 public class AuditDto {
     /**
      * The name of the event.

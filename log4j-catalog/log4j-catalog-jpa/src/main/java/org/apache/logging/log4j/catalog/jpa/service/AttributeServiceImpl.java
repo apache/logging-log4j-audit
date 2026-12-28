@@ -67,7 +67,7 @@ public class AttributeServiceImpl extends AbstractPagingAndSortingService implem
 
     @Override
     public Optional<AttributeModel> getAttribute(Long attributeId) {
-        return attributeRepository.findOne(attributeId);
+        return attributeRepository.findById(attributeId);
     }
 
     @Override

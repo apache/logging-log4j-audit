@@ -62,7 +62,7 @@ public class ProductServiceImpl extends AbstractPagingAndSortingService implemen
 
     @Override
     public Optional<ProductModel> getProduct(Long productId) {
-        return productRepository.findOne(productId);
+        return productRepository.findById(productId);
     }
 
     @Override

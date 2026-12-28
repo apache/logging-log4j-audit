@@ -16,15 +16,14 @@
  */
 package org.apache.logging.log4j.catalog.api.dao;
 
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDateTime;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.catalog.api.Attribute;
 import org.apache.logging.log4j.catalog.api.CatalogReader;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.json.JsonReadFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Provides access to the JSON version of the catalog. This version is not modifiable.
@@ -55,12 +54,12 @@ public class JsonCatalogReader extends AbstractCatalogReader {
 
     @Override
     public String readCatalog() {
-        JsonFactory factory = new JsonFactory();
-        factory.enable(JsonParser.Feature.ALLOW_COMMENTS);
-        ObjectMapper mapper = new ObjectMapper(factory);
+        JsonMapper mapper = JsonMapper.builderWithJackson2Defaults()
+                .enable(JsonReadFeature.ALLOW_JAVA_COMMENTS)
+                .build();
         try {
             return mapper.writeValueAsString(catalogData);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             LOGGER.error("Unable to serialze Catalog", ex);
             return null;
         }

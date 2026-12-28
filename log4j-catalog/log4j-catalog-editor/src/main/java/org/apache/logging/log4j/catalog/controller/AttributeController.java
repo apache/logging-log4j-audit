@@ -16,6 +16,7 @@
  */
 package org.apache.logging.log4j.catalog.controller;
 
+import jakarta.annotation.PostConstruct;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,7 +24,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.PostConstruct;
 import org.apache.logging.log4j.catalog.api.Attribute;
 import org.apache.logging.log4j.catalog.api.Constraint;
 import org.apache.logging.log4j.catalog.api.ListResponse;
@@ -170,7 +170,6 @@ public class AttributeController {
 
     @PostMapping(value = "/constraints")
     public ResponseEntity<Map<String, Object>> constraintList(@RequestParam("attributeId") Long attributeId) {
-        Type listType = new TypeToken<List<Constraint>>() {}.getType();
         Map<String, Object> response = new HashMap<>();
         try {
             Optional<AttributeModel> optional = attributeService.getAttribute(attributeId);

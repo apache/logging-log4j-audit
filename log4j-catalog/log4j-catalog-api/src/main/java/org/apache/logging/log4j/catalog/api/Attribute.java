@@ -18,12 +18,14 @@ package org.apache.logging.log4j.catalog.api;
 
 import static org.apache.logging.log4j.catalog.api.constant.Constants.DEFAULT_CATALOG;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.Serializable;
 import java.util.Set;
 
 /**
  * A Catalog AttributeDto.
  */
+@SuppressFBWarnings("EI_EXPOSE_REP")
 public class Attribute implements Serializable {
 
     private static final long serialVersionUID = -756109102178482698L;
@@ -44,6 +46,7 @@ public class Attribute implements Serializable {
     /**
      * Set default values.
      */
+    @SuppressFBWarnings("EI_EXPOSE_REP")
     public Attribute() {
         catalogId = DEFAULT_CATALOG;
     }

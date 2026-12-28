@@ -16,9 +16,7 @@
  */
 package org.apache.logging.log4j.catalog.api.dao;
 
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -32,12 +30,12 @@ import java.util.Collection;
 import java.util.Map;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.catalog.api.CatalogData;
 import org.apache.logging.log4j.util.LoaderUtil;
 
 /**
  * Reads the catalog from the local file system.
  */
+@SuppressFBWarnings("CT_CONSTRUCTOR_THROW")
 public class ClassPathCatalogReader extends AbstractCatalogReader {
 
     private static final Logger LOGGER = LogManager.getLogger(ClassPathCatalogReader.class);
@@ -73,10 +71,7 @@ public class ClassPathCatalogReader extends AbstractCatalogReader {
             LOGGER.warn("Unable to open connection to {}", catalogURL.toString());
         }
         lastUpdated = localDateTime;
-        JsonFactory factory = new JsonFactory();
-        factory.enable(JsonParser.Feature.ALLOW_COMMENTS);
-        ObjectMapper objectMapper = new ObjectMapper(factory);
-        catalogData = objectMapper.readValue(catalog, CatalogData.class);
+        catalogData = parseCatalog(catalog);
     }
 
     private String readCatalog(URL catalogUrl) throws IOException {

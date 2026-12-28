@@ -16,6 +16,7 @@
  */
 package org.apache.logging.log4j.catalog.api.plugins;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +33,7 @@ import org.apache.logging.log4j.core.util.ReflectionUtil;
 /**
  *
  */
+@SuppressFBWarnings("CT_CONSTRUCTOR_THROW")
 public class ConstraintPlugins {
 
     private static final Logger LOGGER = LogManager.getLogger(ConstraintPlugins.class);

@@ -16,18 +16,20 @@
  */
 package org.apache.logging.log4j.catalog.api;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.logging.log4j.catalog.api.exception.NameNotFoundException;
 import org.apache.logging.log4j.catalog.api.plugins.ConstraintTypeDeserializer;
 import org.apache.logging.log4j.catalog.api.plugins.ConstraintTypeSerializer;
 import org.apache.logging.log4j.core.config.plugins.Plugin;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  *
  */
 @JsonDeserialize(using = ConstraintTypeDeserializer.class)
 @JsonSerialize(using = ConstraintTypeSerializer.class)
+@SuppressFBWarnings("SE_BAD_FIELD")
 public interface ConstraintType {
 
     String CATEGORY = "Constraint";

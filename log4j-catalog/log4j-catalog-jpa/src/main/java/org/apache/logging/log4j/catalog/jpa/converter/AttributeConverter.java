@@ -68,7 +68,7 @@ public class AttributeConverter extends AbstractConverter<Attribute, AttributeMo
                 constraintModels.stream().collect(Collectors.toMap(ConstraintModel::getId, Function.identity()));
         if (attribute.getConstraints() != null) {
             constraintModels.removeIf(a ->
-                    attribute.getConstraints().stream().noneMatch(b -> b.getId().equals(a.getId())));
+                    attribute.getConstraints().stream().noneMatch(b -> a.getId().equals(b.getId())));
             for (Constraint constraint : attribute.getConstraints()) {
                 ConstraintModel constraintModel;
                 if (constraint.getId() != null) {

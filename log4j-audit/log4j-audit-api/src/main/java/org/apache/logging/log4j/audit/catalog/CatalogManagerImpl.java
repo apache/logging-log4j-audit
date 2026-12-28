@@ -19,9 +19,7 @@ package org.apache.logging.log4j.audit.catalog;
 import static java.util.Collections.emptyList;
 import static org.apache.logging.log4j.catalog.api.constant.Constants.DEFAULT_CATALOG;
 
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -36,6 +34,8 @@ import org.apache.logging.log4j.catalog.api.CatalogData;
 import org.apache.logging.log4j.catalog.api.CatalogReader;
 import org.apache.logging.log4j.catalog.api.Event;
 import org.apache.logging.log4j.catalog.api.EventAttribute;
+import tools.jackson.core.json.JsonReadFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  *
@@ -54,6 +54,7 @@ public class CatalogManagerImpl implements CatalogManager {
 
     protected CatalogData catalogData;
 
+    @SuppressFBWarnings("CT_CONSTRUCTOR_THROW")
     public CatalogManagerImpl(CatalogReader catalogReader) {
         try {
             infoMap = initializeData(catalogReader);
@@ -116,6 +117,7 @@ public class CatalogManagerImpl implements CatalogManager {
     }
 
     @Override
+    @SuppressFBWarnings("EI_EXPOSE_REP")
     public Map<String, Attribute> getRequestContextAttributes() {
         return requestContextAttributes;
     }
@@ -129,9 +131,9 @@ public class CatalogManagerImpl implements CatalogManager {
     }
 
     private Map<String, Map<String, CatalogInfo>> initializeData(CatalogReader catalogReader) throws Exception {
-        JsonFactory factory = new JsonFactory();
-        factory.enable(JsonParser.Feature.ALLOW_COMMENTS);
-        ObjectMapper mapper = new ObjectMapper(factory);
+        JsonMapper mapper = JsonMapper.builderWithJackson2Defaults()
+                .enable(JsonReadFeature.ALLOW_JAVA_COMMENTS)
+                .build();
 
         String catalog = catalogReader.readCatalog();
         catalogData = mapper.readValue(catalog, CatalogData.class);
@@ -198,7 +200,7 @@ public class CatalogManagerImpl implements CatalogManager {
         catalogMap.put(NamingUtils.getFieldName(event.getName()), info);
     }
 
-    protected class CatalogInfo {
+    protected static class CatalogInfo {
         private Event event;
 
         private List<String> requiredContextAttributes;

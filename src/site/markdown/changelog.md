@@ -20,5 +20,5 @@
 
 [JIRA-generated changelog](jira-report.html)
 
-[Manual change log](changes-report.html)
+[Release notes](changes-report.html)
 

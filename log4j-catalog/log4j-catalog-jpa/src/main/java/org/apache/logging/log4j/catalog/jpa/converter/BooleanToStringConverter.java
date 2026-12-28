@@ -16,14 +16,16 @@
  */
 package org.apache.logging.log4j.catalog.jpa.converter;
 
-import javax.persistence.AttributeConverter;
-import javax.persistence.Converter;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import jakarta.persistence.AttributeConverter;
+import jakarta.persistence.Converter;
 
 /**
  * Converter to convert between a Boolean and a String and vice-versa.
  * A String of "Y" equates to Boolean.TRUE, and anything else is false.
  */
 @Converter(autoApply = true)
+@SuppressFBWarnings({"EI_EXPOSE_REP", "NP_BOOLEAN_RETURN_NULL"})
 public class BooleanToStringConverter implements AttributeConverter<Boolean, String> {
     @Override
     public String convertToDatabaseColumn(Boolean value) {

@@ -64,18 +64,29 @@ function validateFormContent() {
 }
 
 function saveAllChanges() {
+  var button = $('#save-all').addClass('saving');
   $.ajax({
       type: 'POST',
       contentType: 'application/json',
       url: 'catalog',
       data: null,
-      success:function(response) {
-          if (response.Result === 'OK') {
-              $('.log4j-table-container"').jtable('load');
-          }
+      success:function() {
+          alert('The changes have been saved to the Git repository.');
       },
       error:function(jqXhr, textStatus, errorThrown) {
-          console.error(textStatus + ' - ' + errorThrown);
+          if (jqXhr.status === 401) {
+              window.location = 'login';
+              return;
+          }
+          // The innermost cause has the actual reason.
+          var reason = jqXhr.responseJSON || {};
+          while (reason.cause) {
+              reason = reason.cause;
+          }
+          alert('The changes were not saved. ' + (reason.message || errorThrown || textStatus));
+      },
+      complete:function() {
+          button.removeClass('saving');
       }
   });
 }

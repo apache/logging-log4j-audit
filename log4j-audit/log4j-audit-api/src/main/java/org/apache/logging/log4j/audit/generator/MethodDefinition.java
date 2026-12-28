@@ -18,12 +18,14 @@ package org.apache.logging.log4j.audit.generator;
 
 import static org.apache.logging.log4j.audit.generator.Constants.PUBLIC;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import org.apache.logging.log4j.audit.util.NamingUtils;
 import org.apache.logging.log4j.audit.util.StringUtil;
 
+@SuppressFBWarnings({"EI_EXPOSE_REP", "EI_EXPOSE_REP2", "EQ_COMPARETO_USE_OBJECT_EQUALS"})
 public class MethodDefinition implements Comparable<MethodDefinition> {
 
     private String visibility = PUBLIC;
@@ -50,7 +52,8 @@ public class MethodDefinition implements Comparable<MethodDefinition> {
 
     private String javadocComments = null;
 
-    public class StandardSingleton extends MethodDefinition {
+    @SuppressFBWarnings({"SIC_INNER_SHOULD_BE_STATIC", "SING_SINGLETON_HAS_NONPRIVATE_CONSTRUCTOR"})
+    private class StandardSingleton extends MethodDefinition {
         /**
          * this must be used with the local variable
          */

@@ -16,10 +16,10 @@
  */
 package org.apache.logging.log4j.catalog.api.util;
 
+import jakarta.servlet.ServletContext;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
-import javax.servlet.ServletContext;
 
 /**
  * Sets the profile for the application if it hasn't already been set.

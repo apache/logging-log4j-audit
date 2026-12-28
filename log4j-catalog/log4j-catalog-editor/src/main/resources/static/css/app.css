@@ -203,3 +203,32 @@ body {
 .remove-event-attribute-button {
   cursor: pointer;
 }
+
+/* Git sign in */
+.log4j-login {
+  border: 1px solid #ddd;
+  box-shadow: 0 0 20px #ccc;
+  margin: 72px auto 24px;
+  padding: 24px;
+  width: 500px;
+}
+
+.log4j-catalog-form input[type="password"] {
+  width: 80%;
+  border: 1px solid #ddd;
+  padding: 2px 7px;
+}
+
+.log4j-catalog-form .log4j-login-remember {
+  display: inline;
+}
+
+.log4j-login-error {
+  color: #c00;
+  overflow-wrap: anywhere;
+}
+
+#nav #save-all.saving {
+  opacity: .5;
+  pointer-events: none;
+}
