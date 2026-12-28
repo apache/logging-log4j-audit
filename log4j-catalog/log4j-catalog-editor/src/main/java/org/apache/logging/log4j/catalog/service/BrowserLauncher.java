@@ -41,12 +41,20 @@ public class BrowserLauncher {
         if (port == null) {
             return;
         }
-        String url = "http://" + environment.getProperty("server.address", "localhost") + ":" + port
-                + environment.getProperty("server.servlet.context-path", "") + "/";
+        String url = getUrl(
+                environment.getProperty("server.address", "localhost"),
+                port,
+                environment.getProperty("server.servlet.context-path", ""));
         System.out.println("The Log4j Catalog Editor is running at " + url);
         if (environment.getProperty("openBrowser", Boolean.class, true)) {
             open(url);
         }
+    }
+
+    static String getUrl(String address, String port, String contextPath) {
+        // The colons in an IPv6 address can't be told apart from the one before the port without brackets.
+        String host = address.indexOf(':') >= 0 && !address.startsWith("[") ? "[" + address + "]" : address;
+        return "http://" + host + ":" + port + contextPath + "/";
     }
 
     private static void open(String url) {

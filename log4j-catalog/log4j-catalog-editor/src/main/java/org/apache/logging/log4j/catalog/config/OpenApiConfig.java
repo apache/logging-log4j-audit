@@ -17,12 +17,8 @@
 package org.apache.logging.log4j.catalog.config;
 
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
-import io.swagger.v3.oas.annotations.enums.SecuritySchemeIn;
-import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
 import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.info.License;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import io.swagger.v3.oas.annotations.security.SecurityScheme;
 
 @OpenAPIDefinition(
         info =
@@ -30,12 +26,5 @@ import io.swagger.v3.oas.annotations.security.SecurityScheme;
                         title = "Catalog Service",
                         version = "1.0.2",
                         description = "Maintains the audit event catalog\"",
-                        license = @License(name = "Apache 2.0", url = "https://www.apache.org/licenses/LICENSE-2.0")),
-        security = {@SecurityRequirement(name = "api_key")})
-@SecurityScheme(
-        type = SecuritySchemeType.HTTP,
-        in = SecuritySchemeIn.HEADER,
-        scheme = "apiKey",
-        name = "api_key",
-        paramName = "Authorization")
+                        license = @License(name = "Apache 2.0", url = "https://www.apache.org/licenses/LICENSE-2.0")))
 public class OpenApiConfig {}

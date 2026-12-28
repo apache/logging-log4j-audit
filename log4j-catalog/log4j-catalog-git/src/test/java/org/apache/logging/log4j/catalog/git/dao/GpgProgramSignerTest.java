@@ -34,6 +34,7 @@ import java.util.stream.Stream;
 import org.apache.logging.log4j.catalog.api.CatalogData;
 import org.apache.logging.log4j.catalog.api.exception.CatalogModificationException;
 import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.lib.GpgConfig;
 import org.eclipse.jgit.lib.PersonIdent;
 import org.eclipse.jgit.lib.StoredConfig;
 import org.eclipse.jgit.revwalk.RevCommit;
@@ -140,6 +141,38 @@ public class GpgProgramSignerTest {
         // A program that claims to succeed without creating a signature.
         configure("gpg", "program", script("cat > /dev/null").toString());
         assertFailure("could not sign");
+    }
+
+    @Test(timeout = 60_000)
+    public void testLargeErrorOutput() throws Exception {
+        configure("commit", "gpgSign", "true");
+        configure(
+                "gpg",
+                "program",
+                script("head -c 1000000 /dev/zero | tr '\\0' 'x' >&2\necho >&2\nexec '" + program + "' \"$@\"")
+                        .toString());
+        dao.write(data);
+        verifySignature();
+    }
+
+    @Test(timeout = 60_000)
+    public void testTimeout() throws Exception {
+        configure("gpg", "program", script("sleep 300").toString());
+        try (Git git = Git.open(clone)) {
+            GpgConfig config = new GpgConfig(git.getRepository().getConfig());
+            PersonIdent committer = new PersonIdent("Catalog Test", "catalog@example.invalid");
+            GpgProgramSigner signer = new GpgProgramSigner(1000);
+            IOException ex = assertThrows(
+                    IOException.class,
+                    () -> signer.sign(git.getRepository(), config, new byte[1_000_000], committer, null, null));
+            assertTrue(ex.getMessage(), ex.getMessage().contains("did not complete within 1 seconds"));
+        }
+        assertEquals(
+                0,
+                ProcessHandle.current()
+                        .descendants()
+                        .filter(ProcessHandle::isAlive)
+                        .count());
     }
 
     private void assertFailure(String expected) throws Exception {

@@ -21,7 +21,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.URI;
+import java.net.UnknownHostException;
 import java.util.Locale;
 import java.util.Set;
 import org.springframework.core.Ordered;
@@ -30,7 +32,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Prevents other web sites the user visits from using the editor, and with it the user's Git credentials.
+ * Prevents other machines, and other web sites the user visits, from using the editor and with it the user's Git
+ * credentials. Connections from other machines are rejected even if server.address allows them.
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -41,20 +44,27 @@ public class LocalRequestFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        if (isKnownHost(request) && isSameOrigin(request)) {
+        if (isLocal(request) && isKnownHost(request) && isSameOrigin(request)) {
             chain.doFilter(request, response);
         } else {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
         }
     }
 
+    private static boolean isLocal(HttpServletRequest request) {
+        try {
+            // The address is numeric so this does not perform a lookup.
+            return InetAddress.getByName(request.getRemoteAddr()).isLoopbackAddress();
+        } catch (UnknownHostException ex) {
+            return false;
+        }
+    }
+
     /**
-     * A site can make its own host name resolve to the local machine (DNS rebinding), so when the connection is local
-     * the name must be too.
+     * A site can make its own host name resolve to the local machine (DNS rebinding), so the name must be local too.
      */
     private static boolean isKnownHost(HttpServletRequest request) {
-        return !LOOPBACK_NAMES.contains(request.getLocalAddr())
-                || LOOPBACK_NAMES.contains(request.getServerName().toLowerCase(Locale.ROOT));
+        return LOOPBACK_NAMES.contains(request.getServerName().toLowerCase(Locale.ROOT));
     }
 
     private static boolean isSameOrigin(HttpServletRequest request) {

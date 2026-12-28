@@ -16,7 +16,7 @@
  */
 package org.apache.logging.log4j.audit.service.controller;
 
-import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.Operation;
 import java.util.Map;
 import org.apache.logging.log4j.ThreadContext;
 import org.apache.logging.log4j.audit.AuditLogger;
@@ -35,7 +35,10 @@ public class AuditController {
     @Autowired
     private AuditLogger auditLogger;
 
-    @Parameters({})
+    @Operation(
+            summary = "Generate an Audit event",
+            description = "Causes an Audit event to be logged",
+            tags = {"Audit"})
     @PostMapping(value = "/event/log", produces = Versions.V1_0)
     @ResponseStatus(value = HttpStatus.OK)
     public void logEvent(@RequestBody AuditDto auditDto) {

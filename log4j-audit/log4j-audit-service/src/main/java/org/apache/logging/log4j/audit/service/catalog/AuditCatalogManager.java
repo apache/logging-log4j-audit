@@ -42,6 +42,7 @@ import org.apache.logging.log4j.catalog.jpa.model.CategoryModel;
 import org.apache.logging.log4j.catalog.jpa.model.EventModel;
 import org.apache.logging.log4j.catalog.jpa.model.ProductModel;
 import org.apache.logging.log4j.catalog.jpa.service.AttributeService;
+import org.apache.logging.log4j.catalog.jpa.service.CatalogReconciler;
 import org.apache.logging.log4j.catalog.jpa.service.CatalogService;
 import org.apache.logging.log4j.catalog.jpa.service.CategoryService;
 import org.apache.logging.log4j.catalog.jpa.service.EventService;
@@ -68,6 +69,9 @@ public class AuditCatalogManager extends CatalogManagerImpl implements AuditMana
     ProductService productService;
 
     @Autowired
+    CatalogReconciler catalogReconciler;
+
+    @Autowired
     AttributeConverter attributeConverter;
 
     @Autowired
@@ -91,7 +95,6 @@ public class AuditCatalogManager extends CatalogManagerImpl implements AuditMana
         CatalogModel catalogModel = catalogService.getCatalogModel();
         if (catalogModel == null) {
             catalogModel = new CatalogModel();
-            catalogData.clearIds();
             initialize(catalogModel);
         } else if (catalogModel.getLastUpdate().toLocalDateTime().isBefore(catalogReader.getLastUpdated())) {
             initialize(catalogModel);
@@ -119,6 +122,7 @@ public class AuditCatalogManager extends CatalogManagerImpl implements AuditMana
 
     private void initialize(CatalogModel catalogModel) {
         logger.debug("Updating static catalog");
+        catalogReconciler.reconcile(catalogData);
 
         logger.debug("Loading attributes");
         List<AttributeModel> attributeModels = new ArrayList<>();

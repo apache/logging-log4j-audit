@@ -33,6 +33,7 @@ import org.apache.logging.log4j.catalog.jpa.model.CategoryModel;
 import org.apache.logging.log4j.catalog.jpa.model.EventModel;
 import org.apache.logging.log4j.catalog.jpa.model.ProductModel;
 import org.apache.logging.log4j.catalog.jpa.service.AttributeService;
+import org.apache.logging.log4j.catalog.jpa.service.CatalogReconciler;
 import org.apache.logging.log4j.catalog.jpa.service.CategoryService;
 import org.apache.logging.log4j.catalog.jpa.service.EventService;
 import org.apache.logging.log4j.catalog.jpa.service.ProductService;
@@ -63,6 +64,9 @@ public class CatalogInitializer {
     CatalogDao catalogDao;
 
     @Autowired
+    CatalogReconciler catalogReconciler;
+
+    @Autowired
     AttributeConverter attributeConverter;
 
     @Autowired
@@ -81,7 +85,7 @@ public class CatalogInitializer {
     public void initialize() {
         logger.debug("Performing initialization");
         CatalogData catalogData = catalogDao.read();
-        catalogData.clearIds();
+        catalogReconciler.reconcile(catalogData);
 
         logger.debug("Loading attributes");
         for (Attribute attribute : catalogData.getAttributes()) {

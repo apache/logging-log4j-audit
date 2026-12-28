@@ -25,13 +25,23 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.apache.logging.log4j.audit.service.catalog.AuditCatalogManager;
 import org.apache.logging.log4j.catalog.api.Attribute;
+import org.apache.logging.log4j.catalog.api.CatalogData;
 import org.apache.logging.log4j.catalog.api.Event;
 import org.apache.logging.log4j.catalog.api.EventAttribute;
 import org.apache.logging.log4j.catalog.api.Versions;
 import org.apache.logging.log4j.catalog.api.util.CatalogEventFilter;
+import org.apache.logging.log4j.catalog.jpa.model.AttributeModel;
+import org.apache.logging.log4j.catalog.jpa.model.CatalogModel;
+import org.apache.logging.log4j.catalog.jpa.service.AttributeService;
+import org.apache.logging.log4j.catalog.jpa.service.CatalogService;
+import org.apache.logging.log4j.catalog.jpa.service.EventService;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -40,6 +50,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -57,6 +68,18 @@ public class CatalogTest {
 
     @Autowired
     private WebApplicationContext wac;
+
+    @Autowired
+    private AuditCatalogManager auditManager;
+
+    @Autowired
+    private AttributeService attributeService;
+
+    @Autowired
+    private EventService eventService;
+
+    @Autowired
+    private CatalogService catalogService;
 
     @Before
     public void setUp() {
@@ -137,6 +160,34 @@ public class CatalogTest {
     }
 
     @Test
+    public void testNewerCatalogUpdatesExistingDatabase() {
+        CatalogData data = (CatalogData) ReflectionTestUtils.getField(auditManager, "catalogData");
+        // The ids are the ones used by the database of the catalog editor.
+        long id = data.getAttributes().size();
+        for (Attribute attribute : data.getAttributes()) {
+            attribute.setId(id--);
+        }
+        id = data.getEvents().size();
+        for (Event event : data.getEvents()) {
+            event.setId(id--);
+        }
+        Map<Long, String> attributes = getAttributeNames();
+        int events = eventService.getEvents("DEFAULT").size();
+        CatalogModel model = catalogService.getCatalogModel();
+        model.setLastUpdate(new Timestamp(0));
+        catalogService.saveCatalog(model);
+        auditManager.initialize();
+        assertEquals(attributes, getAttributeNames());
+        assertEquals(events, eventService.getEvents("DEFAULT").size());
+        assertTrue(catalogService.getCatalogModel().getLastUpdate().getTime() > 0);
+    }
+
+    private Map<Long, String> getAttributeNames() {
+        return attributeService.getAttributes().stream()
+                .collect(Collectors.toMap(AttributeModel::getId, AttributeModel::getName));
+    }
+
+    @Test
     public void testAuthorizationRequired() throws Exception {
         String body = "{\"eventName\":\"none\"}";
         mockMvc.perform(get("/catalog/DEFAULT/attributes")).andExpect(status().isUnauthorized());
@@ -150,7 +201,12 @@ public class CatalogTest {
 
     @Test
     public void testApiDocsArePublic() throws Exception {
-        mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk());
+        String docs = mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        assertTrue(docs, docs.contains("Generate an Audit event") && docs.contains("[\"Audit\"]"));
     }
 
     @Test

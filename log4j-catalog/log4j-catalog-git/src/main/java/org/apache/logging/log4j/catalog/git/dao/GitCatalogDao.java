@@ -51,7 +51,7 @@ import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.ser.std.SimpleFilterProvider;
 
-@SuppressFBWarnings({"EI_EXPOSE_REP", "IS2_INCONSISTENT_SYNC", "RV_RETURN_VALUE_IGNORED_BAD_PRACTICE"})
+@SuppressFBWarnings({"EI_EXPOSE_REP", "RV_RETURN_VALUE_IGNORED_BAD_PRACTICE"})
 public class GitCatalogDao extends AbstractCatalogReader implements CatalogDao {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final String DEFAULT_CATALOG_PATH = "src/main/resources/catalog.json";
@@ -83,56 +83,56 @@ public class GitCatalogDao extends AbstractCatalogReader implements CatalogDao {
                 .build();
     }
 
-    public CredentialsProvider getCredentialsProvider() {
+    public synchronized CredentialsProvider getCredentialsProvider() {
         return credentialsProvider;
     }
 
-    public void setCredentialsProvider(CredentialsProvider credentialsProvider) {
+    public synchronized void setCredentialsProvider(CredentialsProvider credentialsProvider) {
         this.credentialsProvider = credentialsProvider;
     }
 
-    public TransportConfigCallback getTransportConfigCallback() {
+    public synchronized TransportConfigCallback getTransportConfigCallback() {
         return transportConfigCallback;
     }
 
-    public void setTransportConfigCallback(TransportConfigCallback transportConfigCallback) {
+    public synchronized void setTransportConfigCallback(TransportConfigCallback transportConfigCallback) {
         this.transportConfigCallback = transportConfigCallback;
     }
 
-    public String getRemoteRepoUri() {
+    public synchronized String getRemoteRepoUri() {
         return remoteRepoUri;
     }
 
-    public void setRemoteRepoUri(String remoteRepoUri) {
+    public synchronized void setRemoteRepoUri(String remoteRepoUri) {
         this.remoteRepoUri = remoteRepoUri;
     }
 
-    public String getLocalRepoPath() {
+    public synchronized String getLocalRepoPath() {
         return localRepoPath;
     }
 
-    public void setLocalRepoPath(String localRepoPath) {
+    public synchronized void setLocalRepoPath(String localRepoPath) {
         this.localRepoPath = localRepoPath;
     }
 
-    public String getCatalogPath() {
+    public synchronized String getCatalogPath() {
         return catalogPath;
     }
 
-    public void setCatalogPath(String catalogPath) {
+    public synchronized void setCatalogPath(String catalogPath) {
         this.catalogPath = catalogPath;
     }
 
-    public String getBranch() {
+    public synchronized String getBranch() {
         return branch;
     }
 
-    public void setBranch(String branch) {
+    public synchronized void setBranch(String branch) {
         this.branch = branch;
     }
 
     @Override
-    public LocalDateTime getLastUpdated() {
+    public synchronized LocalDateTime getLastUpdated() {
         if (localRepo == null) {
             updateRepo();
         }
@@ -159,7 +159,7 @@ public class GitCatalogDao extends AbstractCatalogReader implements CatalogDao {
     }
 
     @Override
-    public void write(CatalogData data) {
+    public synchronized void write(CatalogData data) {
         File localRepoFile = new File(localRepoPath);
         if (!localRepoFile.exists() || !localRepoFile.canWrite()) {
             throw new CatalogModificationException("Catalog is not writable: " + localRepoFile.getAbsolutePath());

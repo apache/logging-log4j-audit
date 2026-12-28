@@ -95,7 +95,7 @@ public class AttributeModel implements Serializable {
     @Column(name = "alias")
     private Set<String> aliases = new HashSet<>();
 
-    @OneToMany(fetch = FetchType.EAGER, mappedBy = "attribute", cascade = CascadeType.ALL)
+    @OneToMany(fetch = FetchType.EAGER, mappedBy = "attribute", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ConstraintModel> constraints;
 
     public AttributeModel() {

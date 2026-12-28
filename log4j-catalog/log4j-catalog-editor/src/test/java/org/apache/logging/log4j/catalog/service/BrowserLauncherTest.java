@@ -25,6 +25,14 @@ public class BrowserLauncherTest {
     private static final String URL = "http://127.0.0.1:8080/";
 
     @Test
+    public void testUrl() {
+        assertEquals("http://localhost:8080/", BrowserLauncher.getUrl("localhost", "8080", ""));
+        assertEquals("http://127.0.0.1:8080/editor/", BrowserLauncher.getUrl("127.0.0.1", "8080", "/editor"));
+        assertEquals("http://[::1]:8080/", BrowserLauncher.getUrl("::1", "8080", ""));
+        assertEquals("http://[::1]:8080/", BrowserLauncher.getUrl("[::1]", "8080", ""));
+    }
+
+    @Test
     public void testCommands() {
         assertEquals(List.of("open", URL), BrowserLauncher.getCommand("Mac OS X", URL));
         assertEquals(

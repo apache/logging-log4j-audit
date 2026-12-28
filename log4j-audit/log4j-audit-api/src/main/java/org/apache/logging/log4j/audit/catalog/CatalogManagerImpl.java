@@ -54,6 +54,7 @@ public class CatalogManagerImpl implements CatalogManager {
 
     protected CatalogData catalogData;
 
+    @SuppressFBWarnings("CT_CONSTRUCTOR_THROW")
     public CatalogManagerImpl(CatalogReader catalogReader) {
         try {
             infoMap = initializeData(catalogReader);
@@ -197,12 +198,6 @@ public class CatalogManagerImpl implements CatalogManager {
         info.attributeNames = names;
         Map<String, CatalogInfo> catalogMap = catalogId == null ? map.get(DEFAULT_CATALOG) : map.get(catalogId);
         catalogMap.put(NamingUtils.getFieldName(event.getName()), info);
-    }
-
-    /* prevent finalizer attack */
-    @Override
-    protected final void finalize() {
-        // Do nothing
     }
 
     protected static class CatalogInfo {

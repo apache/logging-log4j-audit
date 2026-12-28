@@ -43,6 +43,7 @@ import org.apache.catalina.Context;
 import org.apache.catalina.startup.Tomcat;
 import org.apache.logging.log4j.catalog.AuditCatalogEditor;
 import org.apache.logging.log4j.catalog.interceptor.LocalRequestFilter;
+import org.apache.logging.log4j.catalog.service.CatalogInitializer;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.lib.StoredConfig;
@@ -199,6 +200,43 @@ public class GitSessionTest {
                         .header("Host", "localhost:8080")
                         .header("Origin", "http://localhost:8080"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testOtherMachinesAreRejected() throws Exception {
+        start("--gitUserName=" + USER, "--gitPassword=" + PASSWORD);
+        for (String address : new String[] {"192.0.2.1", "2001:db8::1"}) {
+            mockMvc.perform(get("/products").with(request -> {
+                        request.setRemoteAddr(address);
+                        request.setLocalAddr("192.0.2.2");
+                        return request;
+                    }))
+                    .andExpect(status().isForbidden());
+        }
+        mockMvc.perform(get("/products").with(request -> {
+                    request.setRemoteAddr("0:0:0:0:0:0:0:1");
+                    return request;
+                }))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testCatalogCanBeLoadedIntoExistingDatabase() throws Exception {
+        start("--gitUserName=" + USER, "--gitPassword=" + PASSWORD);
+        context.getBean(CatalogInitializer.class).initialize();
+        assertCatalogIsLoadedOnce();
+    }
+
+    @Test
+    public void testApiDocsDoNotRequireToken() throws Exception {
+        start("--gitUserName=" + USER, "--gitPassword=" + PASSWORD);
+        String docs = mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        assertTrue(docs, docs.contains("Catalog Service"));
+        assertFalse(docs, docs.contains("api_key"));
     }
 
     @Test

@@ -20,7 +20,6 @@
        xsi:schemaLocation="http://logging.apache.org/log4j/changelog https://logging.apache.org/log4j/changelog-0.1.3.xsd"
        type="changed">
   <description format="asciidoc">
-    Only accept connections from the local machine in the catalog editor by default, and reject requests made by other web sites.
-    Set the `server.address` property to listen on another address.
+    Only accept connections from the local machine in the catalog editor, and reject requests made by other web sites.
   </description>
 </entry>
